@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reitclub Lochau – Arena Booking · Stallmanagement V24</title>
+<title>Reitclub Lochau – Arena Booking · Stallmanagement V25</title>
 <link rel="apple-touch-icon" href="reitclub_lochau_app_icon.png">
 <link rel="icon" type="image/png" href="reitclub_lochau_app_icon.png">
 <link rel="manifest" href="manifest-push.json">
@@ -468,7 +468,7 @@ td,th {
     </button>
   </div>
 
-  <section id="notifySettings" class="card hidden"><h2>🔔 Benachrichtigungseinstellungen</h2><small>V24 – Buchungsarchiv und übersichtliche Listen</small><p>Freiwillig und jederzeit änderbar. Hier speicherst du deine Wünsche. Automatische Buchungs- und Stornierungsnachrichten sind verfügbar. Zeitgesteuerte Erinnerungen sind noch nicht freigeschaltet. Mitteilungen bleiben im Nachrichtencenter sichtbar.</p><form id="notifyForm" onsubmit="event.preventDefault();notifySave()"><fieldset id="notifyFields" disabled style="border:0;padding:0;margin:0"><h3>Allgemein</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_push_enabled"> Pushnachrichten für mein Konto erlauben</label><h3>Welche Nachrichten?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_new_bookings"> Neue Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_today_only" checked> Buchungen und Stornierungen nur für heute</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_cancellations"> Stornierungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_fully_booked"> Vollständig ausgebuchte Reitflächen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_slot_available"> Wieder verfügbare Plätze</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_bookings"> Bestätigung eigener Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_reminders"> Erinnerungen an eigene Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_admin_messages" checked> Mitteilungen der Stallleitung</label><h3>Welche Reitflächen?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_halle" checked> Reithalle</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_gross" checked> Großer Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_klein" checked> Kleiner Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_longierzirkel" checked> Longierzirkel</label></fieldset><button id="notifySaveButton" disabled type="submit">Einstellungen speichern</button></form><button class="secondary" onclick="notifyLoad()">↻ Neu laden</button> <button class="secondary" onclick="notifyToggle()">Schließen</button><p id="notifyStatus" role="status" aria-live="polite"></p><h3>Dieses Gerät</h3><p>Auf dem iPhone: App über Safari zum Home-Bildschirm hinzufügen und von dort öffnen. Erst Einstellungen speichern, dann dieses Gerät einmalig aktivieren. Bei erneuter Anmeldung wird die Registrierung automatisch wiederhergestellt, solange die Geräteberechtigung erhalten bleibt.</p><button type="button" onclick="pushRegister(this)">🔔 Dieses Gerät aktivieren</button> <button type="button" class="secondary" onclick="pushRemove(this)">Dieses Gerät deaktivieren</button><p id="pushStatus" role="status"></p></section>
+  <section id="notifySettings" class="card hidden"><h2>🔔 Benachrichtigungseinstellungen</h2><small>V25 – Buchungs- und Stornierungsarchiv</small><p>Freiwillig und jederzeit änderbar. Hier speicherst du deine Wünsche. Automatische Buchungs- und Stornierungsnachrichten sind verfügbar. Zeitgesteuerte Erinnerungen sind noch nicht freigeschaltet. Mitteilungen bleiben im Nachrichtencenter sichtbar.</p><form id="notifyForm" onsubmit="event.preventDefault();notifySave()"><fieldset id="notifyFields" disabled style="border:0;padding:0;margin:0"><h3>Allgemein</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_push_enabled"> Pushnachrichten für mein Konto erlauben</label><h3>Welche Nachrichten?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_new_bookings"> Neue Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_today_only" checked> Buchungen und Stornierungen nur für heute</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_cancellations"> Stornierungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_fully_booked"> Vollständig ausgebuchte Reitflächen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_slot_available"> Wieder verfügbare Plätze</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_bookings"> Bestätigung eigener Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_reminders"> Erinnerungen an eigene Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_admin_messages" checked> Mitteilungen der Stallleitung</label><h3>Welche Reitflächen?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_halle" checked> Reithalle</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_gross" checked> Großer Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_klein" checked> Kleiner Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_longierzirkel" checked> Longierzirkel</label></fieldset><button id="notifySaveButton" disabled type="submit">Einstellungen speichern</button></form><button class="secondary" onclick="notifyLoad()">↻ Neu laden</button> <button class="secondary" onclick="notifyToggle()">Schließen</button><p id="notifyStatus" role="status" aria-live="polite"></p><h3>Dieses Gerät</h3><p>Auf dem iPhone: App über Safari zum Home-Bildschirm hinzufügen und von dort öffnen. Erst Einstellungen speichern, dann dieses Gerät einmalig aktivieren. Bei erneuter Anmeldung wird die Registrierung automatisch wiederhergestellt, solange die Geräteberechtigung erhalten bleibt.</p><button type="button" onclick="pushRegister(this)">🔔 Dieses Gerät aktivieren</button> <button type="button" class="secondary" onclick="pushRemove(this)">Dieses Gerät deaktivieren</button><p id="pushStatus" role="status"></p></section>
   <section id="msgCenter" class="card hidden">
     <h2>🔔 Nachrichtencenter</h2>
     <div class="controls"><button class="secondary" onclick="msgLoad()">↻ Aktualisieren</button><button class="secondary" onclick="msgToggle()">Schließen</button></div>
@@ -2419,6 +2419,7 @@ async function loadMyBookings(){
     document.getElementById('myBookings');
 
   renderBookingList(container, data || [], false);
+  await loadCancellationArchive(container, false);
 }
 
 // Buchungslisten: Berliner Ortszeit, Datum absteigend wie in V23.
@@ -2441,6 +2442,7 @@ function bookingListDate(date){
 }
 function renderBookingList(container, data, admin){
   const wasOpen=container.querySelector('.booking-archive')?.open || false;
+  const cancellationsOpen=container.querySelector('.cancellation-archive')?.open || false;
   container.replaceChildren();
   const now=bookingListNow();
   const current=data.filter(b=>!bookingIsFinished(b,now));
@@ -2467,6 +2469,50 @@ function renderBookingList(container, data, admin){
   const summary=document.createElement('summary');summary.textContent='Vergangene Buchungen ('+past.length+')';archive.appendChild(summary);
   if(!past.length){const empty=document.createElement('p');empty.textContent='Keine vergangenen Buchungen.';archive.appendChild(empty);}
   past.forEach(b=>addRow(archive,b));container.appendChild(archive);
+  const cancelled=document.createElement('details');cancelled.className='booking-archive cancellation-archive';cancelled.open=cancellationsOpen;
+  const cancelledSummary=document.createElement('summary');cancelledSummary.textContent='Stornierte Buchungen';cancelled.appendChild(cancelledSummary);
+  const status=document.createElement('p');status.textContent='Stornierungen werden geladen …';cancelled.appendChild(status);container.appendChild(cancelled);
+
+}
+
+// Separates, nur lesbares Stornierungsarchiv (RLS in Supabase).
+async function loadCancellationArchive(container, admin){
+  const archive=container.querySelector('.cancellation-archive');
+  const uid=user?.id;
+  if(!archive || !uid || (admin && member?.role!=='admin'))return;
+  const status=archive.querySelector('p');
+  try {
+    const rows=[];
+    for(let offset=0;;offset+=500){
+      let q=db.from('booking_cancellations').select('id,member_id,facility_id,booking_date,start_hour,start_minute,duration_minutes,note,cancelled_at');
+      if(!admin)q=q.eq('member_id',uid);
+      const {data,error}=await q.order('booking_date',{ascending:false}).order('start_hour',{ascending:false}).order('start_minute',{ascending:false}).order('cancelled_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);
+      if(error)throw error;
+      rows.push(...(data||[]));
+      if(!data || data.length<500)break;
+    }
+    const names=new Map();
+    if(admin){
+      const ids=[...new Set(rows.map(b=>b.member_id))];
+      for(let i=0;i<ids.length;i+=100){
+        const result=await db.from('members').select('id,username,full_name').in('id',ids.slice(i,i+100));
+        if(!result.error)for(const m of result.data||[])names.set(m.id,m.username||m.full_name);
+      }
+    }
+    if(user?.id!==uid || !archive.isConnected || (admin && member?.role!=='admin'))return;
+    archive.querySelector('summary').textContent='Stornierte Buchungen ('+rows.length+')';
+    if(!rows.length){status.textContent='Keine stornierten Buchungen.';return;}
+    status.remove();
+    const facilityNames={halle:'Reithalle',gross:'Großer Reitplatz',klein:'Kleiner Reitplatz',longierzirkel:'Longierzirkel'};
+    const formatter=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'});
+    for(const b of rows){
+      const row=document.createElement('div');row.className='status booking-list-row';
+      const info=document.createElement('p');info.textContent=bookingListDate(b.booking_date)+' – '+(facilityNames[b.facility_id]||b.facility_id)+' – '+bookingRange(b)+' Uhr'+(admin?' – '+(names.get(b.member_id)||'Unbekanntes Mitglied'):'');row.appendChild(info);
+      const detail=document.createElement('p');detail.style.color='#98443d';detail.textContent='Storniert am '+formatter.format(new Date(b.cancelled_at))+' Uhr';row.appendChild(detail);
+      if(b.note){const note=document.createElement('p');note.textContent='Notiz: '+b.note;row.appendChild(note);}
+      archive.appendChild(row);
+    }
+  }catch(error){if(archive.isConnected && user?.id===uid)status.textContent='Stornierungsarchiv konnte nicht geladen werden: '+(error.message||'Unbekannter Fehler');}
 }
 
 // STORNIEREN
@@ -2597,6 +2643,7 @@ async function loadAdminBookings() {
   }
 
   renderBookingList(container, data || [], true);
+  await loadCancellationArchive(container, true);
 }
 // ABMELDEN
 
