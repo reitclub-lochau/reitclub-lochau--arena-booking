@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reitclub Lochau – Arena Booking · Stallmanagement V25</title>
+<title>Reitclub Lochau – Arena Booking · Stallmanagement V26</title>
 <link rel="apple-touch-icon" href="reitclub_lochau_app_icon.png">
 <link rel="icon" type="image/png" href="reitclub_lochau_app_icon.png">
 <link rel="manifest" href="manifest-push.json">
@@ -468,7 +468,7 @@ td,th {
     </button>
   </div>
 
-  <section id="notifySettings" class="card hidden"><h2>🔔 Benachrichtigungseinstellungen</h2><small>V25 – Buchungs- und Stornierungsarchiv</small><p>Freiwillig und jederzeit änderbar. Hier speicherst du deine Wünsche. Automatische Buchungs- und Stornierungsnachrichten sind verfügbar. Zeitgesteuerte Erinnerungen sind noch nicht freigeschaltet. Mitteilungen bleiben im Nachrichtencenter sichtbar.</p><form id="notifyForm" onsubmit="event.preventDefault();notifySave()"><fieldset id="notifyFields" disabled style="border:0;padding:0;margin:0"><h3>Allgemein</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_push_enabled"> Pushnachrichten für mein Konto erlauben</label><h3>Welche Nachrichten?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_new_bookings"> Neue Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_today_only" checked> Buchungen und Stornierungen nur für heute</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_cancellations"> Stornierungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_fully_booked"> Vollständig ausgebuchte Reitflächen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_slot_available"> Wieder verfügbare Plätze</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_bookings"> Bestätigung eigener Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_reminders"> Erinnerungen an eigene Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_admin_messages" checked> Mitteilungen der Stallleitung</label><h3>Welche Reitflächen?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_halle" checked> Reithalle</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_gross" checked> Großer Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_klein" checked> Kleiner Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_longierzirkel" checked> Longierzirkel</label></fieldset><button id="notifySaveButton" disabled type="submit">Einstellungen speichern</button></form><button class="secondary" onclick="notifyLoad()">↻ Neu laden</button> <button class="secondary" onclick="notifyToggle()">Schließen</button><p id="notifyStatus" role="status" aria-live="polite"></p><h3>Dieses Gerät</h3><p>Auf dem iPhone: App über Safari zum Home-Bildschirm hinzufügen und von dort öffnen. Erst Einstellungen speichern, dann dieses Gerät einmalig aktivieren. Bei erneuter Anmeldung wird die Registrierung automatisch wiederhergestellt, solange die Geräteberechtigung erhalten bleibt.</p><button type="button" onclick="pushRegister(this)">🔔 Dieses Gerät aktivieren</button> <button type="button" class="secondary" onclick="pushRemove(this)">Dieses Gerät deaktivieren</button><p id="pushStatus" role="status"></p></section>
+  <section id="notifySettings" class="card hidden"><h2>🔔 Benachrichtigungseinstellungen</h2><small>V26 – Buchungs- und Stornierungsarchiv</small><p>Freiwillig und jederzeit änderbar. Hier speicherst du deine Wünsche. Automatische Buchungs- und Stornierungsnachrichten sind verfügbar. Zeitgesteuerte Erinnerungen sind noch nicht freigeschaltet. Mitteilungen bleiben im Nachrichtencenter sichtbar.</p><form id="notifyForm" onsubmit="event.preventDefault();notifySave()"><fieldset id="notifyFields" disabled style="border:0;padding:0;margin:0"><h3>Allgemein</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_push_enabled"> Pushnachrichten für mein Konto erlauben</label><h3>Welche Nachrichten?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_new_bookings"> Neue Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_today_only" checked> Buchungen und Stornierungen nur für heute</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_cancellations"> Stornierungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_fully_booked"> Vollständig ausgebuchte Reitflächen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_slot_available"> Wieder verfügbare Plätze</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_bookings"> Bestätigung eigener Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_reminders"> Erinnerungen an eigene Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_admin_messages" checked> Mitteilungen der Stallleitung</label><h3>Welche Reitflächen?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_halle" checked> Reithalle</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_gross" checked> Großer Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_klein" checked> Kleiner Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_longierzirkel" checked> Longierzirkel</label></fieldset><button id="notifySaveButton" disabled type="submit">Einstellungen speichern</button></form><button class="secondary" onclick="notifyLoad()">↻ Neu laden</button> <button class="secondary" onclick="notifyToggle()">Schließen</button><p id="notifyStatus" role="status" aria-live="polite"></p><h3>Dieses Gerät</h3><p>Auf dem iPhone: App über Safari zum Home-Bildschirm hinzufügen und von dort öffnen. Erst Einstellungen speichern, dann dieses Gerät einmalig aktivieren. Bei erneuter Anmeldung wird die Registrierung automatisch wiederhergestellt, solange die Geräteberechtigung erhalten bleibt.</p><button type="button" onclick="pushRegister(this)">🔔 Dieses Gerät aktivieren</button> <button type="button" class="secondary" onclick="pushRemove(this)">Dieses Gerät deaktivieren</button><p id="pushStatus" role="status"></p></section>
   <section id="msgCenter" class="card hidden">
     <h2>🔔 Nachrichtencenter</h2>
     <div class="controls"><button class="secondary" onclick="msgLoad()">↻ Aktualisieren</button><button class="secondary" onclick="msgToggle()">Schließen</button></div>
@@ -567,7 +567,9 @@ td,th {
 
   <!-- STALLMANAGEMENT: sichere Leseansicht, nur Admin -->
   <div class="card hidden" id="stallCard">
-    <h2>🐴 Stallmanagement – Pferdeübersicht · V17</h2>
+    <details class="booking-fold" id="stallManagementFold">
+    <summary>🐴 Stallmanagement</summary>
+    <h3>Pferdeübersicht</h3>
     <p>Kompakte Liste: Mehr Pferde auf einen Blick. Pferd antippen für Fütterung, Extras und Standortänderung. Tages-/Nachtplanung und Ist-Standort bleiben getrennt.</p>
     <div class="stall-toolbar">
       <button onclick="openStallHorseForm()">+ Pferd hinzufügen</button>
@@ -599,6 +601,7 @@ td,th {
       <div id="stallFeedRows"></div>
     </div>
     <div id="stallHorses" class="stall-grid"></div>
+    </details>
   </div>
 
   <!-- PFERDEAKTE -->
@@ -748,13 +751,15 @@ td,th {
   <!-- ADMIN -->
 
   <div class="card hidden" id="adminPanel">
-  <h2>Administration</h2>
+  <details class="booking-fold" id="administrationFold">
+  <summary>Administration</summary>
   <h3>Mitglieder verwalten</h3>
   <div id="membersList"></div>
 
   <details class="booking-fold admin-booking-fold">
     <summary>Alle Buchungen verwalten</summary>
     <div id="adminBookings"></div>
+  </details>
   </details>
 </div>
     
@@ -1470,6 +1475,7 @@ function closeStallHorseForm(){
   stallCareRequest++;
   document.getElementById('stallHorseFormCard').classList.add('hidden');
   document.getElementById('stallCard').classList.remove('hidden');
+  document.getElementById('stallManagementFold').open=true;
   document.getElementById('stallCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function saveStallHorse(){
