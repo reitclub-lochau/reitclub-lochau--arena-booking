@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reitclub Lochau – Arena Booking · Stallmanagement V28</title>
+<title>Reitclub Lochau – Arena Booking · Stallmanagement V28.1</title>
 <link rel="apple-touch-icon" href="reitclub_lochau_app_icon.png">
 <link rel="icon" type="image/png" href="reitclub_lochau_app_icon.png">
 <link rel="manifest" href="manifest-push.json">
@@ -2290,6 +2290,7 @@ slot.textContent =
       
 
     slot.onclick = async () => {
+  if (!(await paymentCanBook())) return;
   if (count >= capacity) {
     alert('Dieser Zeitraum ist bereits vollständig belegt.');
     return;
@@ -2311,6 +2312,7 @@ p_note: note
   });
 
 if (error) {
+  if (await paymentHandleError(error)) return;
   if (error.code === '23505') {
     alert('Du hast diese Anlage für diesen Zeitraum bereits gebucht.');
   } else {
@@ -2392,6 +2394,7 @@ async function makeBooking(){
     return;
   }
 
+  if (!(await paymentCanBook())) return;
   const {error}=await db.rpc('book_slot',{
     p_facility:facility,
     p_date:date,
@@ -2401,6 +2404,7 @@ async function makeBooking(){
   });
 
   if(error){
+    if (await paymentHandleError(error)) return;
     document.getElementById('bookingMessage')
       .textContent='Buchung nicht möglich: '+error.message;
     return;
@@ -2554,6 +2558,7 @@ async function cancelBooking(id,b){
 // MITGLIEDERVERWALTUNG
 
 async function loadMembers(){
+  const paymentUid = user?.id;
 
   const {data,error}=await db
     .from('members')
@@ -2565,6 +2570,7 @@ async function loadMembers(){
     return;
   }
 
+  if (!paymentAdmin(paymentUid)) return;
   const list=document.getElementById('membersList');
   list.innerHTML='';
 
@@ -2629,6 +2635,7 @@ new_status:!m.active
       box.appendChild(toggle);
     }
 
+    paymentAddEditor(box,m,paymentUid);
     list.appendChild(box);
   });
 }
@@ -2868,6 +2875,96 @@ async function mhShares(parent,id){while(parent.children.length>1)parent.lastChi
 async function mhAdminLoad(){const root=document.getElementById('mhAdminContent');root.replaceChildren();if(!stallAdminAllowed())return;try{const [r,h,m]=await Promise.all([db.from('stall_horse_requests').select('*').order('created_at',{ascending:false}),db.from('stall_horses').select('id,name,active').order('name'),db.from('members').select('id,username,full_name')]);for(const x of [r,h,m])if(x.error)throw x.error;const names=new Map(m.data.map(x=>[x.id,x.username||x.full_name]));const pending=r.data.filter(x=>x.status==='pending');mhNode(root,'p',pending.length+' offene Anträge');for(const q of pending){const d=mhDetails(root,q.horse_name+' – '+(names.get(q.member_id)||q.member_id));mhLine(d,'Hinweis',q.notes);const select=mhNode(d,'select');const empty=mhNode(select,'option','Bitte vorhandenes Pferd auswählen');empty.value='';for(const horse of h.data.filter(x=>x.active!==false)){const o=mhNode(select,'option',horse.name);o.value=horse.id;}const review=async(status)=>{if(status==='approved'&&!select.value)throw new Error('Bitte Pferd auswählen.');if(!confirm(status==='approved'?'Besitzerzuordnung verbindlich bestätigen?':'Antrag ablehnen?'))return;const res=await db.from('stall_horse_requests').update({status,horse_id:status==='approved'?select.value:null,reviewed_at:new Date().toISOString()}).eq('id',q.id).eq('status','pending').select('id');if(res.error)throw res.error;if(!res.data.length)throw new Error('Antrag bereits bearbeitet.');await mhAdminLoad();};mhButton(d,'Genehmigen',()=>review('approved'));mhButton(d,'Ablehnen',()=>review('rejected'));}const archive=mhDetails(root,'Bearbeitete Anträge');for(const q of r.data.filter(x=>x.status!=='pending'))mhLine(archive,q.horse_name+' – '+(names.get(q.member_id)||q.member_id),q.status==='approved'?'Genehmigt':'Abgelehnt');}catch(e){mhNode(root,'p',e.message);}}
 document.getElementById('mhFold').addEventListener('toggle',()=>{if(document.getElementById('mhFold').open)void mhLoad();});
 document.getElementById('mhAdminFold').addEventListener('toggle',()=>{if(document.getElementById('mhAdminFold').open)void mhAdminLoad();});
+
+
+// V28.1: individuelle Zahlungspflicht; keine lokale Speicherung.
+function paymentAdmin(uid){
+  return !!uid && user?.id===uid && member?.id===uid && member.role==='admin' && member.active && member.approved && !recoveryMode;
+}
+function paymentSession(uid){
+  return !!uid && user?.id===uid && member?.id===uid && member.active && member.approved && !recoveryMode;
+}
+async function paymentRead(id){
+  const r=await db.from('member_payment_requirements')
+    .select('payment_required,payment_confirmed,payment_message,confirmed_at,updated_at')
+    .eq('member_id',id).maybeSingle();
+  if(r.error) throw r.error;
+  return r.data;
+}
+function paymentNotice(p){
+  alert('Zahlung erforderlich\n\n'+(p?.payment_message?.trim() ? p.payment_message : 'Bitte kläre die Nutzungsgebühr mit der Stallleitung. Sobald deine Zahlung bestätigt wurde, kannst du wieder buchen.'));
+}
+async function paymentCanBook(){
+  const uid=user?.id;
+  if(!paymentSession(uid))return false;
+  try{
+    const p=await paymentRead(uid);
+    if(!paymentSession(uid))return false;
+    if(p?.payment_required&&!p.payment_confirmed){paymentNotice(p);return false;}
+    return true;
+  }catch(e){
+    if(paymentSession(uid))alert('Zahlungsstatus konnte nicht geprüft werden. Bitte erneut versuchen.');
+    return false;
+  }
+}
+async function paymentHandleError(error){
+  if(!String(error?.message||'').includes('Zahlung erforderlich'))return false;
+  const uid=user?.id;
+  if(!paymentSession(uid))return true;
+  let p=null;
+  try{p=await paymentRead(uid);}catch(e){}
+  if(paymentSession(uid))paymentNotice(p);
+  return true;
+}
+function paymentAddEditor(box,m,uid){
+  if(!paymentAdmin(uid))return;
+  const el=(tag,text,parent)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;parent.appendChild(x);return x;};
+  const d=el('details',undefined,box);d.className='booking-fold';
+  const summary=el('summary','💶 Zahlungspflicht und Buchungsfreigabe',d);
+  const status=el('p','',d);status.setAttribute('role','status');
+  const form=el('div',undefined,d);
+  let loaded=false,busy=false,original=null;
+  async function load(){
+    if(busy||!paymentAdmin(uid))return;
+    busy=true;form.replaceChildren();status.textContent='Wird geladen …';loaded=false;
+    try{
+      const p=await paymentRead(m.id);
+      if(!paymentAdmin(uid)||!d.isConnected)return;
+      original=p;loaded=true;
+      const label=el('label',undefined,form);label.style.cssText='display:flex;align-items:center;gap:10px';
+      const req=el('input',undefined,label);req.type='checkbox';req.style.width='22px';req.checked=!!p?.payment_required;
+      el('span','Zahlungspflicht aktivieren',label);
+      const msgLabel=el('label','Individueller Hinweistext',form);
+      const msg=el('textarea',undefined,msgLabel);msg.rows=4;msg.style.width='100%';msg.value=p?.payment_message||'';
+      const paidLabel=el('label',undefined,form);paidLabel.style.cssText='display:flex;align-items:center;gap:10px';
+      const paid=el('input',undefined,paidLabel);paid.type='checkbox';paid.style.width='22px';paid.checked=!!p?.payment_confirmed;
+      el('span','Zahlung bestätigt (dauerhafte Freigabe)',paidLabel);
+      const state=()=>!req.checked?'Keine Zahlungspflicht':paid.checked?'Zahlung bestätigt – freigegeben':'Zahlung offen – Buchung gesperrt';
+      status.textContent='Gespeichert: '+state();summary.textContent='💶 '+state();
+      const preview=el('button','Hinweisvorschau',form);preview.type='button';preview.className='secondary';preview.onclick=()=>paymentNotice({payment_message:msg.value});
+      const save=el('button','Zahlungseinstellungen speichern',form);save.type='button';
+      save.onclick=async()=>{
+        if(busy||!loaded||!paymentAdmin(uid))return;
+        if(!confirm('Zahlungseinstellungen für '+(m.username||m.full_name)+' speichern?\n'+state()))return;
+        busy=true;save.disabled=true;req.disabled=true;paid.disabled=true;msg.disabled=true;status.textContent='Wird gespeichert …';
+        let refresh=false;
+        try{
+          const current=await paymentRead(m.id);
+          if(!paymentAdmin(uid)||!d.isConnected)return;
+          if(JSON.stringify(current)!==JSON.stringify(original)){status.textContent='Einstellungen wurden zwischenzeitlich geändert. Bitte neu öffnen.';loaded=false;return;}
+          const r=await db.rpc('set_member_payment_requirement',{p_member_id:m.id,p_required:req.checked,p_confirmed:paid.checked,p_message:msg.value});
+          if(r.error)throw r.error;
+          if(!paymentAdmin(uid)||!d.isConnected)return;
+          refresh=true;
+        }catch(e){if(paymentAdmin(uid))status.textContent='Speichern fehlgeschlagen: '+(e.message||'Unbekannter Fehler');}
+        finally{busy=false;save.disabled=!loaded;req.disabled=false;paid.disabled=false;msg.disabled=false;}
+        if(refresh){await load();if(loaded)status.textContent='Erfolgreich gespeichert. '+status.textContent;}
+      };
+    }catch(e){if(paymentAdmin(uid))status.textContent='Laden fehlgeschlagen. Bitte schließen und erneut öffnen.';}
+    finally{busy=false;}
+  }
+  d.addEventListener('toggle',()=>{if(d.open)void load();});
+}
 
 // V28: Reitschulverwaltung, zunächst ausschließlich Administration.
 let scEpoch=0, scAdmin=false, scMain=false;
