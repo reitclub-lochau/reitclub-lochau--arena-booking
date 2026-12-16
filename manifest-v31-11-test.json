@@ -1,0 +1,17 @@
+{
+  "name": "Reitclub Lochau – TEST V31.11",
+  "short_name": "Reitclub TEST",
+  "id": "./lochau-v31-11-test",
+  "start_url": "./reitclub_lochau_v31_11_17_test.html?v=311117",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#326d49",
+  "icons": [
+    {
+      "src": "reitclub_lochau_app_icon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
