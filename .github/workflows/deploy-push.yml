@@ -11,5 +11,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Workflow bereit
-        run: echo "Push deployment preparation ready"
+      - name: Supabase Verbindung
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          curl --fail --silent --show-error \
+            --output /dev/null \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/functions"
+          echo "Supabase connection successful"
