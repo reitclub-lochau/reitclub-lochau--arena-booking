@@ -347,3 +347,4 @@ if (allowed) {
       success: false
     }, { status: 500 });
   }
+});
