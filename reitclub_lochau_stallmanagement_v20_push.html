@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reitclub Lochau – Arena Booking · Stallmanagement V31.10 – Anwesenheitsverwaltung</title>
+<title>Reitclub Lochau – V31.12.19 – Pferdeakte</title>
 <link rel="apple-touch-icon" href="reitclub_lochau_app_icon.png">
 <link rel="icon" type="image/png" href="reitclub_lochau_app_icon.png">
 <link rel="manifest" href="manifest-push.json">
@@ -432,8 +432,84 @@ td,th {
 .booking-subcard {border:1px solid #dce5dc; border-radius:12px; padding:12px; min-width:0;}
 .booking-subcard > .booking-fold > summary {font-size:1.15em;}
 .booking-subcard input[type=date] {box-sizing:border-box; max-width:100%;}
+
+.compact-day-slot{border-radius:8px;padding:7px 10px;margin:5px 0;font-size:13px;}
+.compact-day-top{display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.compact-manage-line{display:flex;align-items:center;gap:8px;justify-content:space-between;}
+.compact-manage-line .compact-names{flex:1;min-width:0;}
+button.compact-manage-menu{width:36px;min-width:36px;min-height:36px;margin:0;padding:0;border:0;background:transparent;color:inherit;font-size:26px;line-height:1;box-shadow:none;}
+.compact-names{font-size:12px;overflow-wrap:anywhere;margin-top:3px;}
+.compact-actions{display:flex;gap:5px;margin-top:4px;}
+.compact-actions button,.compact-week button{width:auto;margin:0;min-height:0;box-shadow:none;font-size:11px;line-height:1.2;padding:4px 7px;border:1px solid #0002;border-radius:4px;}
+.compact-actions button{background:#ffffff80;color:inherit;flex:1;}
+.compact-week-scroll{overflow-x:auto;max-width:100%;}
+.compact-week{display:grid;grid-template-columns:36px repeat(7,minmax(36px,1fr));gap:3px;align-items:stretch;font-size:10px;min-width:305px;}
+.compact-week .compact-week-head{background:#edf1ed;color:#26372c;padding:5px 0;white-space:nowrap;}
+.compact-week-cell{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.compact-week .compact-week-slot{flex:1;padding:3px 0;white-space:nowrap;font-size:10px;min-height:19px;}
+.compact-time{align-self:center;font-variant-numeric:tabular-nums;}
+@media (orientation:landscape){.compact-week{grid-template-columns:48px repeat(7,minmax(55px,1fr));gap:4px;}.compact-week .compact-week-slot{font-size:12px;padding:4px;}.compact-week .compact-week-head{font-size:13px;}}
+
+.timeline-week.timeline-overview{grid-template-columns:37px repeat(4,minmax(0,1fr));min-width:0;gap:4px}.timeline-overview .timeline-head{font-size:11px;height:42px;padding:2px;overflow-wrap:anywhere}.timeline-overview .timeline-block{font-size:11px}@media(orientation:landscape){.timeline-week.timeline-overview{grid-template-columns:48px repeat(4,minmax(0,1fr));gap:6px}.timeline-overview .timeline-head,.timeline-overview .timeline-block{font-size:13px}}
+
+#mhContent > .mh-horse {border-bottom:1px solid #dce5df;padding:8px 0;}
+#mhContent > .mh-horse > summary {justify-content:flex-start;font-size:1.15em;min-height:48px;}
+#mhContent > .mh-horse > summary::after {margin-left:auto;}
+.mh-thumb {width:48px;height:48px;flex:0 0 48px;border-radius:10px;background:#e8eee8;display:grid;place-items:center;overflow:hidden;font-size:24px;}
+.mh-thumb img {width:100%;height:100%;object-fit:cover;}
+#mhContent .mh-actions {margin-top:16px;}
+#mhContent .mh-add > summary {font-size:1em;justify-content:center;border:1px solid #a9c1ae;border-radius:10px;padding:12px;color:#326d49;}
+#mhContent .mh-requests > summary,#mhContent .mh-archive > summary {font-size:.9em;font-weight:normal;color:#52675a;justify-content:center;padding:12px 0;}
+#mhContent .mh-requests p {font-size:.9em;}
+#mhContent input {box-sizing:border-box;max-width:100%;}
 </style>
-</head>
+<style>
+#bookingDate{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none} #bookingDate::-webkit-date-and-time-value{text-align:left;min-width:0} #bookingCard,#newBookingFold{min-width:0;max-width:100%;box-sizing:border-box} .compact-day-slot[role=button]{cursor:pointer} .compact-day-slot[role=button]:focus-visible{outline:2px solid #386548}
+.duration-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duration-choice button{margin:0;width:100%;padding:12px 4px;background:#edf3ee;color:#315b40;border:1px solid #a9bcae;border-radius:9px}
+.duration-choice button[aria-pressed="true"]{background:#386548;color:white;border-color:#386548}
+.duration-choice button:disabled,#bookingSubmit:disabled{opacity:.45;cursor:not-allowed}
+#bookingRangePreview{font-weight:600;margin:8px 0;padding:10px;background:#edf3ee;border-radius:8px} #bookingRangePreview:empty{display:none}
+</style><style>
+.timeline-week{display:grid;grid-template-columns:37px repeat(7,minmax(0,1fr));gap:3px;min-width:290px;padding-bottom:12px;margin:10px 0;--track-height:560px}
+.timeline-col,.timeline-axis{min-width:0}
+.timeline-week .timeline-head{display:flex;align-items:center;justify-content:center;height:36px;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:5px;background:#edf1ed;color:#26372c;font-size:11px;font-weight:600;white-space:normal;line-height:1.15;box-shadow:none}
+.timeline-track{position:relative;height:var(--track-height);border-radius:5px;background:#d9f0df;isolation:isolate}
+.timeline-track:not(.timeline-ticks)::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,#34503b18 0px,#34503b18 1px,transparent 1px,transparent calc(var(--track-height)/14));z-index:2}
+.timeline-ticks{background:none}.timeline-ticks span{position:absolute;right:4px;transform:translateY(-50%);font-size:10px;white-space:nowrap;color:#526057}
+.timeline-week .timeline-block{position:absolute;left:0;width:100%;min-height:0;margin:0;padding:0 1px;border:0;border-radius:4px;box-shadow:none;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+.timeline-week .timeline-block:focus-visible{outline:2px solid #386548;outline-offset:-2px;z-index:3}
+@media (orientation:landscape){.timeline-week{grid-template-columns:48px repeat(7,minmax(0,1fr));gap:5px;--track-height:560px}.timeline-week .timeline-head,.timeline-week .timeline-block{font-size:13px}}
+</style><style>
+.month-overview{display:block;min-width:0}.month-overview-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 14px}.month-overview-head{text-align:center;font-size:12px;font-weight:600;padding:5px 0}.month-overview .month-overview-cell{box-sizing:border-box;min-width:0;width:100%;margin:0;padding:7px 3px;min-height:53px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;background:#f4f6f4;color:#26372c;border:1px solid #e0e6e0;border-radius:7px;box-shadow:none}.month-overview-number{text-align:center;font-size:14px}.month-overview .month-is-selected{background:#e2ece3;border-color:#3d6249}.month-overview .month-is-today{outline:2px solid #3d6249;outline-offset:-2px;font-weight:bold}.month-overview-bar{display:flex;height:7px;border-radius:4px;overflow:hidden;gap:1px}.month-overview-bar span{flex-basis:0;min-width:0}.month-free{background:#8bc49b}.month-partial{background:#efd077}.month-full{background:#df9393}.month-overview small{display:block;line-height:1.4}@media(orientation:landscape){.month-overview .month-overview-cell{min-height:65px;padding:8px}.month-overview-bar{height:9px}}
+</style><style>
+#calendarViewControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#calendarViewControls button{width:100%;min-width:0;margin:0;box-sizing:border-box}
+.timeline-now{position:absolute;left:0;right:0;height:2px;background:#a42d39;z-index:5;pointer-events:none;transform:translateY(-50%)}.timeline-now-label{position:absolute;right:2px;z-index:5;transform:translateY(-50%);background:#a42d39;color:white;font-size:10px;padding:2px 3px;border-radius:3px;white-space:nowrap;pointer-events:none}
+</style><style>
+.booking-action-dialog{box-sizing:border-box;width:min(360px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100% - 32px);overflow:auto;margin:auto;padding:20px;border:1px solid #c6d0c8;border-radius:16px;background:#fff;color:#26382d;}
+.booking-action-dialog h3{margin:0 0 16px;line-height:1.4;overflow-wrap:anywhere;}
+.booking-action-dialog button{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0;padding:12px 10px;border-radius:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;}
+.booking-action-dialog button+button{margin-top:12px;}
+.booking-action-dialog button:focus-visible{outline:2px solid #467dba;outline-offset:2px;}
+.booking-action-dialog button:last-child{margin-top:20px;background:#fff;color:#315b40;border:1px solid #a9bcae;}
+</style><style>.c12photo img{width:120px;height:120px;object-fit:cover;border-radius:12px}.c12photo input{max-width:100%}#mhContent details,#stallManagementFold details{overflow-wrap:anywhere}</style><style>.c13grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.c13grid button{margin:0;white-space:normal}.c13panel{margin-top:12px}.c13line p{white-space:pre-wrap;margin:4px 0 10px}.c13line small{color:#8a5700}.c13panel textarea{width:100%;box-sizing:border-box;min-height:60px}</style><style>.c15head{display:flex;align-items:center;gap:14px;margin:12px 0 18px}.c15head>div{flex:1;min-width:0}.c15head p{margin:5px 0;font-size:14px}.c15pic{width:100px;height:100px;flex:0 0 100px;padding:0!important;margin:0!important;background:#e8eee8!important;color:#326d49!important;border-radius:12px;overflow:hidden;font-size:36px}.c15pic img{width:100%;height:100%;object-fit:cover}.c15edit{font-size:14px!important;padding:7px!important;margin:3px 0!important}.c15head input[hidden],.c15head details[hidden]{display:none!important}.c15head details summary{font-size:13px!important}.c15dialog{max-width:90vw;border:0;border-radius:12px;padding:12px}.c15dialog img{display:block;max-width:100%;max-height:70vh;object-fit:contain}.c15dialog::backdrop{background:#0009}.c13grid button{min-height:58px}</style><style>.c13grid{margin:10px 0}.c13grid button{height:76px;font-size:15px;overflow-wrap:anywhere}.c13grid button[aria-pressed="true"]{outline:2px solid #326d49;outline-offset:2px}</style><style>
+#mhContent,#mhContent .mh-horse,#mhContent .mh-horse>div,#mhContent .c13panel,#mhContent .c13grid{min-width:0;max-width:100%;box-sizing:border-box;}
+#mhContent .c15head{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:12px;max-width:100%;}
+#mhContent .c15head p{white-space:normal;overflow-wrap:anywhere;}
+#mhContent .c15head .c17frame{position:relative;width:100px;height:100px;min-width:0;}
+#mhContent .c15pic{display:grid;place-items:center;width:100px;height:100px;min-width:0;}
+#mhContent .c15pic img{display:block;width:100%;height:100%;object-fit:cover;}
+#mhContent .c17camera{position:absolute;right:3px;bottom:3px;z-index:2;margin:0;padding:0;}
+#mhContent .c17camera>summary{display:block;background:#fff;color:#326d49;border-radius:50%;padding:5px;font-size:16px!important;cursor:pointer;list-style:none;}
+#mhContent .c17camera>summary::after{display:none;}
+#mhContent .c17camera[open]{background:#fff;border-radius:8px;box-shadow:0 2px 8px #0003;width:150px;left:0;right:auto;}
+#mhContent .c17camera button{font-size:13px;width:100%;white-space:normal;margin:2px 0;}
+#mhContent .c17camera button[hidden]{display:none!important;}
+#mhContent .mh-horse.c17expanded[open]>summary .mh-thumb,#mhContent .mh-horse.c17expanded[open]>summary .c17name{display:none;}
+#mhContent .mh-horse.c17expanded[open]>summary{min-height:24px;padding:0;}
+#mhContent .mh-horse.c17expanded[open]>summary::before{content:'Pferdeakte schließen';font-size:12px;font-weight:normal;}
+#mhContent .c13grid button{min-width:0;width:100%;box-sizing:border-box;padding:6px;overflow-wrap:anywhere;}
+</style></head>
 
 <body>
 
@@ -503,7 +579,7 @@ td,th {
     </button>
   </div>
 
-  <section id="notifySettings" class="card hidden"><h2>🔔 Benachrichtigungseinstellungen</h2><small>V31.10 – Reitschulbetrieb</small><p>Freiwillig und jederzeit änderbar. Hier speicherst du deine Wünsche. Automatische Buchungs- und Stornierungsnachrichten sind verfügbar. Zeitgesteuerte Erinnerungen sind noch nicht freigeschaltet. Mitteilungen bleiben im Nachrichtencenter sichtbar.</p><form id="notifyForm" onsubmit="event.preventDefault();notifySave()"><fieldset id="notifyFields" disabled style="border:0;padding:0;margin:0"><h3>Allgemein</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_push_enabled"> Pushnachrichten für mein Konto erlauben</label><h3>Welche Nachrichten?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_new_bookings"> Neue Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_today_only" checked> Buchungen und Stornierungen nur für heute</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_cancellations"> Stornierungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_fully_booked"> Vollständig ausgebuchte Reitflächen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_slot_available"> Wieder verfügbare Plätze</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_bookings"> Bestätigung eigener Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_reminders"> Erinnerungen an eigene Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_admin_messages" checked> Mitteilungen der Stallleitung</label><h3>Welche Reitflächen?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_halle" checked> Reithalle</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_gross" checked> Großer Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_klein" checked> Kleiner Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_longierzirkel" checked> Longierzirkel</label></fieldset><button id="notifySaveButton" disabled type="submit">Einstellungen speichern</button></form><button class="secondary" onclick="notifyLoad()">↻ Neu laden</button> <button class="secondary" onclick="notifyToggle()">Schließen</button><p id="notifyStatus" role="status" aria-live="polite"></p><h3>Dieses Gerät</h3><p>Auf dem iPhone: App über Safari zum Home-Bildschirm hinzufügen und von dort öffnen. Erst Einstellungen speichern, dann dieses Gerät einmalig aktivieren. Bei erneuter Anmeldung wird die Registrierung automatisch wiederhergestellt, solange die Geräteberechtigung erhalten bleibt.</p><button type="button" onclick="pushRegister(this)">🔔 Dieses Gerät aktivieren</button> <button type="button" class="secondary" onclick="pushRemove(this)">Dieses Gerät deaktivieren</button><p id="pushStatus" role="status"></p></section>
+  <section id="notifySettings" class="card hidden"><h2>🔔 Benachrichtigungseinstellungen</h2><small>V31.11.17 – Reitschulbetrieb</small><p>Freiwillig und jederzeit änderbar. Hier speicherst du deine Wünsche. Automatische Buchungs- und Stornierungsnachrichten sind verfügbar. Zeitgesteuerte Erinnerungen sind noch nicht freigeschaltet. Mitteilungen bleiben im Nachrichtencenter sichtbar.</p><form id="notifyForm" onsubmit="event.preventDefault();notifySave()"><fieldset id="notifyFields" disabled style="border:0;padding:0;margin:0"><h3>Allgemein</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_push_enabled"> Pushnachrichten für mein Konto erlauben</label><h3>Welche Nachrichten?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_new_bookings"> Neue Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_today_only" checked> Buchungen und Stornierungen nur für heute</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_cancellations"> Stornierungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_fully_booked"> Vollständig ausgebuchte Reitflächen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_slot_available"> Wieder verfügbare Plätze</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_bookings"> Bestätigung eigener Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_own_reminders"> Erinnerungen an eigene Buchungen</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_admin_messages" checked> Mitteilungen der Stallleitung</label><h3>Welche Reitflächen?</h3><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_halle" checked> Reithalle</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_gross" checked> Großer Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_klein" checked> Kleiner Reitplatz</label><label style="display:flex;align-items:center;gap:12px;padding:9px 0"><input style="width:22px;height:22px;flex-shrink:0" type="checkbox" id="notify_facility_longierzirkel" checked> Longierzirkel</label></fieldset><button id="notifySaveButton" disabled type="submit">Einstellungen speichern</button></form><button class="secondary" onclick="notifyLoad()">↻ Neu laden</button> <button class="secondary" onclick="notifyToggle()">Schließen</button><p id="notifyStatus" role="status" aria-live="polite"></p><h3>Dieses Gerät</h3><p>Auf dem iPhone: App über Safari zum Home-Bildschirm hinzufügen und von dort öffnen. Erst Einstellungen speichern, dann dieses Gerät einmalig aktivieren. Bei erneuter Anmeldung wird die Registrierung automatisch wiederhergestellt, solange die Geräteberechtigung erhalten bleibt.</p><button type="button" onclick="pushRegister(this)">🔔 Dieses Gerät aktivieren</button> <button type="button" class="secondary" onclick="pushRemove(this)">Dieses Gerät deaktivieren</button><p id="pushStatus" role="status"></p></section>
   <section id="msgCenter" class="card hidden">
     <h2>🔔 Nachrichtencenter</h2>
     <div class="controls"><button class="secondary" onclick="msgLoad()">↻ Aktualisieren</button><button class="secondary" onclick="msgToggle()">Schließen</button></div>
@@ -528,6 +604,7 @@ td,th {
 
     <details class="booking-fold" id="calendarFold"><summary>📅 Belegungsplan</summary>
 
+    <label for="facility">Anlage für Buchung / Einzelansicht</label>
     <select id="facility"
             onchange="loadBookings()">
       <option value="halle">Reithalle</option>
@@ -549,18 +626,19 @@ td,th {
 
     <h3 id="monthLabel"></h3>
 
-    <div class="controls">
-      <button id="monthBtn"
+    <div class="controls" id="calendarViewControls">
+      <button id="overviewBtn" type="button" onclick="setView('overview')">Übersicht</button>
+      <button id="monthBtn" class="secondary"
               onclick="setView('month')">
         Monat
       </button>
 
-      <button class="secondary"
+      <button id="weekBtn" class="secondary"
               onclick="setView('week')">
         Woche
       </button>
 
-      <button class="secondary"
+      <button id="dayBtn" class="secondary"
               onclick="setView('day')">
         Tag
       </button>
@@ -586,10 +664,19 @@ td,th {
     <label>Datum</label>
     <input type="date" id="bookingDate">
 
-    <label>Uhrzeit</label>
+    <label for="bookingHour">Startzeit</label>
     <select id="bookingHour"></select>
+    <label id="bookingDurationLabel">Buchungsdauer</label>
+    <div class="duration-choice" role="group" aria-labelledby="bookingDurationLabel">
+      <button type="button" data-duration="30" disabled aria-pressed="false">30 Minuten</button>
+      <button type="button" data-duration="60" disabled aria-pressed="false">60 Minuten</button>
+    </div>
+    <input type="hidden" id="bookingDurationSelect" value="">
+    <p id="bookingRangePreview" aria-live="polite"></p>
+    <label for="bookingNoteInput">Notiz (optional)</label><input id="bookingNoteInput" maxlength="100">
+    <p id="bookingAvailability" role="status"></p>
 
-    <button onclick="makeBooking()">
+    <button id="bookingSubmit" disabled onclick="makeBooking()">
       Platz buchen
     </button>
 
@@ -612,7 +699,7 @@ td,th {
   </div>
 
   <div class="card hidden" id="mhCard"><details class="booking-fold" id="mhFold"><summary>🐴 Meine Pferde</summary><button type="button" class="secondary" onclick="mhLoad()">Aktualisieren</button><div id="mhContent"></div></details></div>
-  <div class="card hidden" id="scCard"><details class="booking-fold" id="scFold"><summary>🐴 Reitschulbetrieb</summary><p>V31.10 – Wochenplan.</p><button type="button" class="secondary" onclick="scLoad()">Aktualisieren</button><p id="scStatus" role="status" aria-live="polite"></p><div id="scContent"></div></details></div>
+  <div class="card hidden" id="scCard"><details class="booking-fold" id="scFold"><summary>🐴 Reitschulbetrieb</summary><p>V31.11.17 – Wochenplan.</p><button type="button" class="secondary" onclick="scLoad()">Aktualisieren</button><p id="scStatus" role="status" aria-live="polite"></p><div id="scContent"></div></details></div>
   <!-- STALLMANAGEMENT: sichere Leseansicht, nur Admin -->
   <div class="card hidden" id="stallCard">
     <details class="booking-fold" id="stallManagementFold">
@@ -847,7 +934,7 @@ let bookings = [];
 let schoolCalendarReady = false;
 let facilities = [];
 let currentDate = new Date();
-let view = 'month';
+let view = 'overview';
 let stallHorses = [];
 let stallView = 'grid';
 let stallOpenGroups = new Set();
@@ -891,7 +978,7 @@ const hourSelect =
 document.getElementById('bookingHour');
 
 function slotLength(facility=document.getElementById('facility').value){
-  return facility==='longierzirkel' && Number(facilities.find(f=>f.id===facility)?.slot_minutes)===30 ? 30 : 60;
+  return 30;
 }
 function minuteLabel(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 function timeRange(n,d){return minuteLabel(n)+'–'+minuteLabel(n+d);}
@@ -902,7 +989,7 @@ function overlaps(b,n,d){return bookingStart(b)<n+d && bookingStart(b)+bookingDu
 // V29.0: Schulreservierungen als Kapazität, nicht als einzelne Einstellerbuchung.
 function calendarSlotCount(rows,start,duration){
   const relevant=rows.filter(b=>overlaps(b,start,duration));
-  if(!relevant.some(b=>b.schoolReservation))return relevant.length;
+
   let peak=0;
   for(let m=start;m<start+duration;m++){
     const used=relevant.reduce((sum,b)=>sum+(overlaps(b,m,1)?(b.schoolReservation?Number(b.reserved_capacity):1):0),0);
@@ -918,10 +1005,47 @@ function slots(d){return Array.from({length:840/d},(_,i)=>420+i*d);}
 function refreshHourSelect(){
  const prev=hourSelect.value, d=slotLength();
  hourSelect.replaceChildren();
- for(const n of slots(d)){const o=document.createElement('option');o.value=n;o.textContent=timeRange(n,d)+' Uhr';hourSelect.appendChild(o);}
+ for(const n of slots(d)){const o=document.createElement('option');o.value=n;o.textContent=minuteLabel(n)+' Uhr';hourSelect.appendChild(o);}
  if([...hourSelect.options].some(o=>o.value===prev))hourSelect.value=prev;
 }
 refreshHourSelect();
+let durationRequest=0;
+const durationButtons=[...document.querySelectorAll('.duration-choice button')];
+function chooseDuration(value){
+ const input=document.getElementById('bookingDurationSelect');
+ const selected=durationButtons.find(b=>b.dataset.duration===String(value)&&!b.disabled);
+ input.value=selected?selected.dataset.duration:'';
+ for(const b of durationButtons)b.setAttribute('aria-pressed',String(b===selected));
+ document.getElementById('bookingSubmit').disabled=!selected;
+ document.getElementById('bookingRangePreview').textContent=selected?'Buchungszeit: '+timeRange(Number(hourSelect.value),Number(input.value))+' Uhr':'';
+}
+for(const b of durationButtons)b.addEventListener('click',()=>chooseDuration(b.dataset.duration));
+function bookingDateLimit(today){const d=new Date(today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+7);return d.toISOString().slice(0,10);}
+async function refreshBookingDuration(){
+ const seq=++durationRequest, f=document.getElementById('facility').value, dateInput=document.getElementById('bookingDate'), date=dateInput.value, start=Number(hourSelect.value), status=document.getElementById('bookingAvailability');
+ const previous=document.getElementById('bookingDurationSelect').value;
+ const now=bookingListNow();dateInput.min=now.date;dateInput.max=bookingDateLimit(now.date);
+ for(const b of durationButtons){b.disabled=true;b.hidden=f==='longierzirkel'&&b.dataset.duration==='60';}chooseDuration('');
+ status.textContent='Kapazität wird geprüft …';
+ if(!member || !date || !hourSelect.value){status.textContent='Bitte Datum und Uhrzeit auswählen.';return;}
+ if(date<now.date||date>dateInput.max){status.textContent='Buchbar von heute bis '+dateInput.max.split('-').reverse().join('.')+'.';return;}
+ if(date===now.date&&start<=now.minute){status.textContent='Diese Startzeit ist bereits vergangen.';return;}
+ try {
+ const q=t=>db.from(t).select(t==='booking_calendar'?'id,start_hour,start_minute,duration_minutes':'id,start_hour,start_minute,duration_minutes,reserved_capacity,reservation_mode').eq('facility_id',f).eq('booking_date',date);
+ const [a,b]=await Promise.all([q('booking_calendar'),q('school_booking_calendar')]);
+ if(seq!==durationRequest)return;
+ if(a.error||b.error)throw a.error||b.error;
+ const cap=Number(facilities.find(x=>x.id===f)?.capacity||0);
+ if(!cap)throw Error('Anlagenkapazität fehlt');
+ const rows=[...(a.data||[]),...(b.data||[]).map(x=>({...x,schoolReservation:true,reserved_capacity:x.reservation_mode==='exclusive'?cap:x.reserved_capacity}))];
+ const allowed=d=>start+d<=1260&&(d===30||f!=='longierzirkel')&&calendarSlotCount(rows,start,d)<cap;
+ for(const b of durationButtons)b.disabled=!allowed(Number(b.dataset.duration));
+ const available=durationButtons.filter(b=>!b.disabled);
+ chooseDuration(available.some(b=>b.dataset.duration===previous)?previous:available[0]?.dataset.duration);
+ status.textContent=available.length?'Verfügbare Buchungsdauer auswählen.':'Keine freie Buchungsdauer verfügbar.';
+ }catch(e){if(seq===durationRequest){status.textContent='Kapazität konnte nicht geprüft werden. Bitte erneut versuchen.';console.error(e);}}
+}
+for(const id of ['facility','bookingDate','bookingHour'])document.getElementById(id).addEventListener('change',refreshBookingDuration);
 
 // LOGIN
 
@@ -1080,7 +1204,8 @@ async function startApp(authUser){
   if(active){ setTimeout(()=>msgLoad(),0); void pushRestore(authUser.id); }
 document.getElementById('calendarCard').classList.toggle('hidden', !active);
   document.getElementById('bookingsMenuCard').classList.toggle('hidden', !active);
-  for(const id of ['bookingsMenuFold','calendarFold','newBookingFold','myBookingsFold']) document.getElementById(id).open=false;
+  view='overview'; currentDate=new Date(stallToday()+'T12:00:00');
+  for(const id of ['bookingsMenuFold','calendarFold','newBookingFold','myBookingsFold']) document.getElementById(id).open=!!active && ['bookingsMenuFold','calendarFold'].includes(id);
   document.getElementById('memberStatus')
     .textContent=active
       ? 'Mitgliedskonto aktiv ✓'
@@ -2083,15 +2208,15 @@ async function loadBookings(){
     String(d.getMonth()+1).padStart(2,'0')+'-'+
     String(d.getDate()).padStart(2,'0');
 
-  const query=(table,columns)=>db.from(table).select(columns)
-    .eq('facility_id',facility)
-    .gte('booking_date',format(start))
-    .lte('booking_date',format(end));
-  let ordinary, school;
+  const overview=view==='overview';
+  if(overview){start.setTime(currentDate.getTime());end.setTime(currentDate.getTime());}
+  const query=(table,columns)=>{let q=db.from(table).select(columns).gte('booking_date',format(start)).lte('booking_date',format(end));return overview?q.in('facility_id',['halle','gross','klein','longierzirkel']):q.eq('facility_id',facility);};
+  let ordinary, school, own;
   try {
-    [ordinary,school]=await Promise.all([
+    [ordinary,school,own]=await Promise.all([
       query('booking_calendar','id,facility_id,facility_name,booking_date,start_hour,start_minute,duration_minutes,member_name,note'),
-      query('school_booking_calendar','id,facility_id,facility_name,booking_date,start_hour,start_minute,duration_minutes,display_name,reservation_mode,reserved_capacity')
+      query('school_booking_calendar','id,facility_id,facility_name,booking_date,start_hour,start_minute,duration_minutes,display_name,reservation_mode,reserved_capacity'),
+      query('bookings','id').eq('member_id',uid)
     ]);
   } catch(e) { school={error:e}; }
   if(request!==calendarRequest || uid!==user?.id || facility!==document.getElementById('facility').value)return;
@@ -2102,14 +2227,16 @@ async function loadBookings(){
     console.error(error);
     return;
   }
-  const schoolRows=(school.data||[]).map(b=>({...b,schoolReservation:true,member_name:'Reitschulbetrieb',note:null}));
+  const schoolRows=(school.data||[]).map(b=>({...b,schoolReservation:true,member_name:'Reitschulbetrieb',note:null,reserved_capacity:b.reservation_mode==='exclusive'?facilities.find(f=>f.id===b.facility_id)?.capacity:b.reserved_capacity}));
   if(schoolRows.some(b=>!Number.isInteger(Number(b.reserved_capacity))||Number(b.reserved_capacity)<1||!['partial','exclusive'].includes(b.reservation_mode))){
     bookings=[];
     status.textContent='Ungültige Reitschulreservierung. Bitte Stallleitung informieren.';
     return;
   }
-  bookings=[...(ordinary.data||[]),...schoolRows];
+  const ownIds=new Set(own?.error?[]:(own?.data||[]).map(b=>b.id));
+  bookings=[...(ordinary.data||[]).map(b=>({...b,canManage:member?.role==='admin'||ownIds.has(b.id)})),...schoolRows];
   schoolCalendarReady=true;
+  refreshBookingDuration();
   status.textContent='Reitschulreservierungen werden bei der Belegung berücksichtigt.';
 
   try {
@@ -2122,7 +2249,12 @@ async function loadBookings(){
 
 // KALENDER
 
+function syncCalendarView(){
+ document.getElementById('facility').title=view==='overview'?'Anlage für neue Buchung auswählen':'Anlage auswählen';
+ for(const [id,v] of [['overviewBtn','overview'],['monthBtn','month'],['weekBtn','week'],['dayBtn','day']]){const b=document.getElementById(id);if(b){b.classList.toggle('secondary',view!==v);b.setAttribute('aria-pressed',String(view===v));}}
+}
 function renderCalendar(){
+  syncCalendarView();
 
   const calendar=
     document.getElementById('calendar');
@@ -2135,6 +2267,10 @@ document.getElementById('monthLabel')
     { month: 'long', year: 'numeric' }
   );
 
+  if(view==='overview'){
+    document.getElementById('monthLabel').textContent=currentDate.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+    renderOverview(calendar);
+  }
   if(view==='month'){
     renderMonth(calendar);
   }
@@ -2151,256 +2287,149 @@ document.getElementById('monthLabel')
 // MONATSANSICHT
 
 function renderMonth(calendar){
-
-  calendar.className='calendar';
-
-  ['Mo','Di','Mi','Do','Fr','Sa','So']
-    .forEach(name=>{
-      const el=document.createElement('div');
-      el.className='dayname';
-      el.textContent=name;
-      calendar.appendChild(el);
-    });
-
-  const year=currentDate.getFullYear();
-  const month=currentDate.getMonth();
-
-  let first=new Date(year,month,1);
-  let offset=(first.getDay()+6)%7;
-
-  const days=new Date(year,month+1,0).getDate();
-
-  for(let i=0;i<offset;i++){
-    const empty=document.createElement('div');
-    empty.className='day other';
-    calendar.appendChild(empty);
+  calendar.className='month-overview';
+  const grid=document.createElement('div');grid.className='month-overview-grid';calendar.appendChild(grid);
+  for(const name of ['Mo','Di','Mi','Do','Fr','Sa','So']){const el=document.createElement('div');el.className='month-overview-head';el.textContent=name;grid.appendChild(el);}
+  const year=currentDate.getFullYear(),month=currentDate.getMonth();
+  const offset=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+  const facility=document.getElementById('facility').value;
+  const capacity=facilities.find(f=>f.id===facility)?.capacity;
+  if(!capacity){calendar.textContent='Kapazität konnte nicht geladen werden.';return;}
+  const today=stallToday(),selected=formatDate(currentDate);
+  for(let i=0;i<Math.ceil((offset+days)/7)*7;i++){
+    const d=i-offset+1;
+    if(d<1||d>days){const empty=document.createElement('div');empty.className='month-overview-empty';grid.appendChild(empty);continue;}
+    const date=new Date(year,month,d),key=formatDate(date),rows=bookings.filter(b=>b.booking_date===key);
+    const counts=[0,0,0];
+    for(const start of slots(30)){const used=calendarSlotCount(rows,start,30);counts[used>=capacity?2:used>0?1:0]++;}
+    const cell=document.createElement('button');cell.type='button';cell.className='month-overview-cell';
+    if(key===today)cell.classList.add('month-is-today');
+    if(key===selected)cell.classList.add('month-is-selected');
+    const number=document.createElement('span');number.className='month-overview-number';number.textContent=d;cell.appendChild(number);
+    const bar=document.createElement('span');bar.className='month-overview-bar';bar.setAttribute('aria-hidden','true');
+    counts.forEach((n,j)=>{if(!n)return;const seg=document.createElement('span');seg.className=['month-free','month-partial','month-full'][j];seg.style.flexGrow=String(n);bar.appendChild(seg);});cell.appendChild(bar);
+    const label=date.toLocaleDateString('de-DE',{dateStyle:'full'})+' · '+counts[0]/2+' Std. frei, '+counts[1]/2+' Std. teilweise belegt, '+counts[2]/2+' Std. voll';
+    cell.title=label;cell.setAttribute('aria-label',label);if(key===today)cell.setAttribute('aria-current','date');
+    cell.onclick=()=>{currentDate=date;setView('day');};grid.appendChild(cell);
   }
-
-  for(let d=1;d<=days;d++){
-
-    const date=new Date(year,month,d);
-
-    const dateString=formatDate(date);
-
-    const cell=document.createElement('div');
-    cell.className='day';
-
-    if(dateString===formatDate(new Date())){
-      cell.classList.add('today');
-    }
-
-    cell.innerHTML=
-      '<div class="day-number">'+d+'</div>';
-
-    const dayBookings=bookings.filter(
-      b=>b.booking_date===dateString
-    );
-const capacity = {
-  halle: 2,
-  gross: 4,
-  klein: 2,
-  longierzirkel: 1
-}[document.getElementById('facility').value];
-
-const duration=slotLength();
-const hours=slots(duration).filter(n=>dayBookings.some(b=>overlaps(b,n,duration)));
-
-hours.forEach(hour => {
-  const count = calendarSlotCount(dayBookings,hour,duration);
-
-  const entry = document.createElement('div');
-entry.className = 'booking-entry ' +
-  (count >= capacity
-    ? 'slot-full'
-    : count > 0
-      ? 'slot-partial'
-      : 'slot-free');
-entry.style.whiteSpace = 'pre-line';
-  entry.textContent =
-  timeRange(hour,duration) + '\n' +
-  count + '/' + capacity + schoolSlotLabel(dayBookings,hour,duration);
-
-  cell.appendChild(entry);
-});
-  
-
-    cell.onclick=()=>{
-      currentDate=date;
-      setView('day');
-    };
-
-    calendar.appendChild(cell);
-  }
+  const hint=document.createElement('small');hint.textContent='Balken: Anteil freier, teilweise belegter und voller Halbstunden (07–21 Uhr). Tag antippen für Details. Die Buchungsfrist bleibt unverändert.';calendar.appendChild(hint);
 }
 
 // WOCHENANSICHT
 
+function compactSlotClass(count,capacity){return count>=capacity?'slot-full':count>0?'slot-partial':'slot-free';}
+function compactRows(rows,start){return rows.filter(b=>overlaps(b,start,30));}
+function compactSame(a,b){return a.length===b.length && a.every(x=>b.includes(x));}
+async function compactBook(date,start){
+ if(!schoolCalendarReady)return;
+ document.getElementById('bookingDate').value=date;
+ hourSelect.value=String(start);
+ document.getElementById('newBookingFold').open=true;
+ await refreshBookingDuration();
+ document.getElementById('newBookingFold').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function renderOverview(calendar){
+ calendar.className='compact-week-scroll';
+ const date=formatDate(currentDate), defs=[['halle','Reithalle',''],['gross','Großer','Reitplatz'],['klein','Kleiner','Reitplatz'],['longierzirkel','Longier-','zirkel']];
+ if(defs.some(([id])=>!Number(facilities.find(f=>f.id===id)?.capacity))){calendar.textContent='Anlagenkapazitäten konnten nicht geladen werden.';return;}
+ const grid=document.createElement('div');grid.className='timeline-week timeline-overview';calendar.appendChild(grid);
+ const axis=document.createElement('div');axis.className='timeline-axis';grid.appendChild(axis);
+ const head=document.createElement('div');head.className='timeline-head';head.textContent='Uhr';axis.appendChild(head);
+ const ticks=document.createElement('div');ticks.className='timeline-track timeline-ticks';axis.appendChild(ticks);
+ for(let h=420;h<=1260;h+=60){const t=document.createElement('span');t.style.top=((h-420)/840*100)+'%';t.textContent=minuteLabel(h);ticks.appendChild(t);}
+ for(const [id,name,line] of defs){
+  const cap=Number(facilities.find(f=>f.id===id).capacity),rows=bookings.filter(b=>b.facility_id===id&&b.booking_date===date);
+  const col=document.createElement('div');col.className='timeline-col';grid.appendChild(col);
+  const open=async(start)=>{document.getElementById('facility').value=id;view='day';syncCalendarView();await loadBookings();if(start!=null&&view==='day'&&schoolCalendarReady&&document.getElementById('facility').value===id&&formatDate(currentDate)===date){const now=bookingListNow();if(date>=now.date&&date<=bookingDateLimit(now.date)&&(date!==now.date||start>now.minute)&&calendarSlotCount(bookings.filter(b=>b.booking_date===date),start,30)<cap)await compactBook(date,start);}};
+  const title=document.createElement('button');title.type='button';title.className='timeline-head';title.textContent=name+(line?' '+line:'');title.onclick=()=>open();col.appendChild(title);
+  const track=document.createElement('div');track.className='timeline-track';col.appendChild(track);
+  const segments=[];for(const start of slots(30)){const count=calendarSlotCount(rows,start,30),school=!!schoolSlotLabel(rows,start,30),last=segments[segments.length-1];if(last&&last.count===count&&last.school===school)last.end=start+30;else segments.push({start,end:start+30,count,school});}
+  for(const seg of segments){const el=document.createElement('button');el.type='button';el.className='timeline-block '+compactSlotClass(seg.count,cap);el.style.top=((seg.start-420)/840*100)+'%';el.style.height=((seg.end-seg.start)/840*100)+'%';el.textContent=seg.count+'/'+cap+(seg.school?' S':'');const label=name+' '+line+' '+timeRange(seg.start,seg.end-seg.start)+' · '+seg.count+'/'+cap+' belegt'+(seg.school?' · Reitschule':'');el.title=label;el.setAttribute('aria-label',label);el.onclick=e=>{let start=seg.start;if(e.detail){const r=el.getBoundingClientRect();start=Math.min(seg.end-30,seg.start+30*Math.floor(Math.max(0,e.clientY-r.top)/r.height*(seg.end-seg.start)/30));}open(start);};track.appendChild(el);}
+ }
+ grid.dataset.overviewDate=date;updateOverviewNow();
+ const hint=document.createElement('small');hint.textContent='Anlage oder Zeitblock antippen · S = Reitschule. Farben zeigen die Belegung, nicht die Buchungsfrist.';calendar.appendChild(hint);
+}
+function updateOverviewNow(){
+ const grid=document.querySelector('.timeline-overview');if(!grid)return;
+ const now=bookingListNow();const visible=grid.dataset.overviewDate===now.date&&now.minute>=420&&now.minute<=1260;
+ for(const track of grid.querySelectorAll('.timeline-track')){
+  let marker=track.querySelector('.timeline-now,.timeline-now-label');
+  if(!visible){if(marker)marker.remove();continue;}
+  const axis=track.classList.contains('timeline-ticks');
+  if(!marker){marker=document.createElement('div');marker.className=axis?'timeline-now-label':'timeline-now';marker.setAttribute('aria-hidden','true');track.appendChild(marker);}
+  marker.style.top=((now.minute-420)/840*100)+'%';if(axis)marker.textContent=minuteLabel(now.minute);
+ }
+}
+setInterval(updateOverviewNow,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateOverviewNow();});
 function renderWeek(calendar){
-
-  calendar.className='week-grid';
-
-  const monday=new Date(currentDate);
-  monday.setDate(
-    monday.getDate()-
-    ((monday.getDay()+6)%7)
-  );
-
-  for(let i=0;i<7;i++){
-
-    const date=new Date(monday);
-    date.setDate(monday.getDate()+i);
-
-    const column=document.createElement('div');
-    column.className='week-day';
-
-    column.innerHTML=
-      '<strong>'+
-      date.toLocaleDateString('de-DE',{
-        weekday:'short',day:'2-digit'
-      })+
-      '</strong>';
-
-    const dayBookings=bookings.filter(
-      b=>b.booking_date===formatDate(date)
-    );
-
-    const capacity = {
-  halle: 2,
-  gross: 4,
-  klein: 2,
-  longierzirkel: 1
-}[document.getElementById('facility').value];
-
-const duration=slotLength();
-const hours=slots(duration).filter(n=>dayBookings.some(b=>overlaps(b,n,duration)));
-
-hours.forEach(hour => {
-  const count = calendarSlotCount(dayBookings,hour,duration);
-
-  const slot = document.createElement('div');
-  slot.className = 'slot ' +
-  (count >= capacity
-    ? 'slot-full'
-    : count > 0
-      ? 'slot-partial'
-      : 'slot-free');
-
-  slot.style.whiteSpace = 'pre-line';
-
-  slot.textContent =
-    timeRange(hour,duration) + '\n' +
-    count + '/' + capacity + schoolSlotLabel(dayBookings,hour,duration);
-
-  column.appendChild(slot);
-});
-
-    column.onclick=()=>{
-      currentDate=date;
-      setView('day');
-    };
-
-    calendar.appendChild(column);
+ calendar.className='compact-week-scroll';
+ const monday=new Date(currentDate); monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+ const dates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return d;});
+ const facility=document.getElementById('facility').value;
+ const capacity=facilities.find(f=>f.id===facility)?.capacity||1;
+ const grid=document.createElement('div');grid.className='timeline-week';calendar.appendChild(grid);
+ const axis=document.createElement('div');axis.className='timeline-axis';grid.appendChild(axis);
+ const axisHead=document.createElement('div');axisHead.className='timeline-head';axisHead.textContent='Uhr';axis.appendChild(axisHead);
+ const ticks=document.createElement('div');ticks.className='timeline-track timeline-ticks';axis.appendChild(ticks);
+ for(let h=420;h<=1260;h+=60){const t=document.createElement('span');t.style.top=((h-420)/840*100)+'%';t.textContent=minuteLabel(h);ticks.appendChild(t);}
+ dates.forEach(d=>{
+  const col=document.createElement('div');col.className='timeline-col';grid.appendChild(col);
+  const open=()=>{currentDate=d;setView('day');};
+  const head=document.createElement('button');head.type='button';head.className='timeline-head';head.style.flexDirection='column';head.append(document.createTextNode(d.toLocaleDateString('de-DE',{weekday:'short'})),document.createElement('br'),document.createTextNode(d.getDate()+'.'));head.onclick=open;col.appendChild(head);
+  const track=document.createElement('div');track.className='timeline-track';col.appendChild(track);
+  const rows=bookings.filter(b=>b.booking_date===formatDate(d));
+  const segments=[];
+  for(const start of slots(30)){
+   const count=calendarSlotCount(rows,start,30), school=!!schoolSlotLabel(rows,start,30), last=segments[segments.length-1];
+   if(last&&last.count===count&&last.school===school)last.end=start+30;
+   else segments.push({start,end:start+30,count,school});
   }
+  for(const seg of segments){
+   const el=document.createElement('button');el.type='button';el.className='timeline-block '+compactSlotClass(seg.count,capacity);
+   el.style.top=((seg.start-420)/840*100)+'%';el.style.height=((seg.end-seg.start)/840*100)+'%';
+   el.textContent=(seg.end-seg.start>=60?seg.count+'/'+capacity:'')+(seg.school?' S':'');
+   const label=formatDate(d)+' '+timeRange(seg.start,seg.end-seg.start)+' · '+seg.count+'/'+capacity+' belegt'+(seg.school?' · Reitschule':'');
+   el.title=label;el.setAttribute('aria-label',label);el.onclick=open;track.appendChild(el);
+  }
+ });
+ const hint=document.createElement('small');hint.textContent='Farbblock antippen für Tagesdetails · S = Reitschule. Im Querformat ist die Woche breiter.';calendar.appendChild(hint);
 }
-
-// TAGESANSICHT
-
 function renderDay(calendar){
-
-  calendar.className='';
-
-  const date=formatDate(currentDate);
-
-  calendar.innerHTML=
-    '<h3>'+
-    currentDate.toLocaleDateString('de-DE',{
-      weekday:'long',day:'2-digit',
-      month:'long',year:'numeric'
-    })+
-    '</h3>';
-
-  const facility=document.getElementById('facility').value;
-
-  const capacity=facilities.find(
-    f=>f.id===facility
-  )?.capacity || 1;
-
-  const duration=slotLength(facility);
-  for(const h of slots(duration)){
-
-    const dayBookings=bookings.filter(b=>b.booking_date===date);
-    const count=calendarSlotCount(dayBookings,h,duration);
-
-    const slot=document.createElement('div');
-
-    slot.className = 'slot ' +
-  (count >= capacity
-    ? 'slot-full'
-    : count > 0
-      ? 'slot-partial'
-      : 'slot-free');
-
-    const slotBookings = bookings.filter(
-  b => b.booking_date === date &&
-       overlaps(b,h,duration)
-);
-
-const names = slotBookings
-  .map(b =>
-    (b.schoolReservation ? 'Reitschulbetrieb ('+bookingRange(b)+' Uhr, '+(b.reservation_mode==='exclusive'?'exklusiv':b.reserved_capacity+' Platz/Plätze reserviert')+')' : (b.member_name || 'Unbekannt') + (b.note ? ' – ' + b.note : ''))
-  )
-  .join(', ');
-
-slot.textContent =
-  timeRange(h,duration) +
-  ' Uhr – ' + count + '/' + capacity +
-  ' Plätze belegt' +
-  (names ? ' | ' + names : '');
-      
-      
-      
-
-    slot.onclick = async () => {
-  if(!schoolCalendarReady)return;
-  if (!(await paymentCanBook())) return;
-  if (count >= capacity) {
-    alert('Dieser Zeitraum ist bereits vollständig belegt.');
-    return;
+ calendar.className='compact-day';
+ const date=formatDate(currentDate),facility=document.getElementById('facility').value;
+ const capacity=facilities.find(f=>f.id===facility)?.capacity||1;
+ const rows=bookings.filter(b=>b.booking_date===date);
+ const title=document.createElement('h3');title.textContent=currentDate.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});calendar.appendChild(title);
+ const add=(h,d)=>{
+  const count=calendarSlotCount(rows,h,d), relevant=rows.filter(b=>overlaps(b,h,d));
+  const slot=document.createElement('div');slot.className='compact-day-slot '+compactSlotClass(count,capacity);
+  const top=document.createElement('div');top.className='compact-day-top';
+  const time=document.createElement('strong');time.textContent=timeRange(h,d);top.appendChild(time);
+  const used=document.createElement('span');used.textContent=count+'/'+capacity+' belegt';top.appendChild(used);slot.appendChild(top);
+  const names=new Map();relevant.forEach(b=>{const name=b.schoolReservation?'Reitschulbetrieb ('+bookingRange(b)+', '+(b.reservation_mode==='exclusive'?'exklusiv':b.reserved_capacity+' reserviert')+')':(b.member_name||'Unbekannt')+(b.note?' – '+b.note:'');names.set(name,(names.get(name)||0)+1);});
+  if(names.size){const detail=document.createElement('div');detail.className='compact-names';detail.textContent=[...names].map(([n,k])=>n+(k>1?' ×'+k:'')).join(' · ');slot.appendChild(detail);}
+  const now=bookingListNow();
+  const validDate=date>=now.date&&date<=bookingDateLimit(now.date);
+  const starts=(d===60?[h,h+30]:[h]).filter(start=>validDate&&(date!==now.date||start>now.minute)&&calendarSlotCount(rows,start,30)<capacity);
+  const manageable=relevant.filter(b=>b.canManage&&!b.schoolReservation&&!bookingIsFinished(b,now));
+  if(manageable.length){
+   const detail=slot.querySelector('.compact-names');
+   const line=document.createElement('div');line.className='compact-manage-line';
+   detail.replaceWith(line);line.appendChild(detail);
+   const btn=document.createElement('button');btn.type='button';btn.className='compact-manage-menu';btn.textContent='⋮';btn.setAttribute('aria-label','Buchungsoptionen für '+timeRange(h,d));
+   btn.onclick=e=>{e.stopPropagation();if(manageable.length===1)openBookingActions(manageable[0]);else openBookingChoice(manageable);};line.appendChild(btn);
   }
-
-  const uhrzeit = timeRange(h,duration);
-
-  if (!confirm(
-    'Möchtest du die Anlage am ' + date +
-    ' um ' + uhrzeit + ' Uhr buchen?'
-  )) return;
-const note = (prompt('Notiz zur Buchung (optional, max. 100 Zeichen):') || '').trim().slice(0, 100);
-  const { error } = await db.rpc('book_slot', {
-    p_facility: facility,
-    p_date: date,
-    p_hour: Math.floor(h/60),
-    p_minute: h%60,
-p_note: note
-  });
-
-if (error) {
-  if (await paymentHandleError(error)) return;
-  if (error.code === '23505') {
-    alert('Du hast diese Anlage für diesen Zeitraum bereits gebucht.');
-  } else {
-    alert('Buchung nicht möglich: ' + error.message);
+  if(starts.length){
+   slot.setAttribute('role','button');slot.tabIndex=0;
+   slot.setAttribute('aria-label','Startzeit auswählen für '+timeRange(h,d));
+   const arrow=document.createElement('span');arrow.textContent=' ›';arrow.setAttribute('aria-hidden','true');used.appendChild(arrow);
+   const open=()=>compactBook(date,starts[0]);
+   slot.onclick=open;slot.onkeydown=e=>{if(e.target===slot&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open();}};
   }
-  return;
-}
-
-  alert('Buchung erfolgreich!');
-
-  await loadBookings();
-  await loadMyBookings();
-};
-
-    calendar.appendChild(slot);
-  }
+  calendar.appendChild(slot);
+ };
+ for(const h of slots(60)){const a=compactRows(rows,h),b=compactRows(rows,h+30);if(facility!=='longierzirkel'&&compactSame(a,b))add(h,60);else{add(h,30);add(h+30,30);}}
 }
 
 // DATUM
@@ -2420,7 +2449,7 @@ function changeMonth(direction){
     currentDate.setDate(
       currentDate.getDate()+direction*7
     );
-  }else if(view==='day'){
+  }else if(view==='day'||view==='overview'){
     currentDate.setDate(
       currentDate.getDate()+direction
     );
@@ -2433,12 +2462,13 @@ function changeMonth(direction){
 }
 
 function goToday(){
-  currentDate=new Date();
+  currentDate=new Date(stallToday()+'T12:00:00');
   loadBookings();
 }
 
 function setView(newView){
   view=newView;
+  syncCalendarView();
   loadBookings();
 }
 
@@ -2466,13 +2496,17 @@ async function makeBooking(){
     return;
   }
 
+  if(document.getElementById('bookingSubmit').disabled)return;
+  const duration=Number(document.getElementById('bookingDurationSelect').value);
+  if(![30,60].includes(duration))return;
   if (!(await paymentCanBook())) return;
   const {error}=await db.rpc('book_slot',{
     p_facility:facility,
     p_date:date,
     p_hour:Math.floor(hour/60),
     p_minute:hour%60,
-    p_note:null
+    p_duration:duration,
+    p_note:document.getElementById('bookingNoteInput').value.trim()
   });
 
   if(error){
@@ -2542,9 +2576,11 @@ function renderBookingList(container, data, admin){
     const facility=admin ? b.facility_name : (facilities.find(f=>f.id===b.facility_id)?.name || b.facility_id);
     info.textContent=bookingListDate(b.booking_date)+' – '+facility+' – '+bookingRange(b)+' Uhr'+(admin?' – '+b.member_name:'');
     row.appendChild(info);
-    if(bookingIsFuture(b,now)){
+    if(b.note){const n=document.createElement('p');n.textContent='Notiz: '+b.note;row.appendChild(n);}
+    if(!bookingIsFinished(b,now)){
+      const edit=document.createElement('button');edit.className='secondary';edit.textContent='Notiz bearbeiten';edit.onclick=()=>editBookingNote(b);row.appendChild(edit);
       const button=document.createElement('button');
-      button.className='danger'; button.textContent='Stornieren';
+      button.className='danger'; button.textContent=b.booking_date===now.date&&bookingStart(b)<=now.minute?'Laufende Buchung stornieren':'Stornieren';
       button.onclick=()=>cancelBooking(b.id,b);
       row.appendChild(button);
     }
@@ -2605,26 +2641,44 @@ async function loadCancellationArchive(container, admin){
 
 // STORNIEREN
 
+let bookingActionBusy=false;
+function openBookingChoice(rows){
+ const dialog=document.createElement('dialog');dialog.className='booking-action-dialog';
+ const title=document.createElement('h3');title.textContent='Buchung auswählen';dialog.appendChild(title);
+ for(const b of rows){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=(b.member_name||'Buchung')+' · '+bookingRange(b)+(b.note?' – '+b.note:'');btn.onclick=()=>{dialog.close();openBookingActions(b);};dialog.appendChild(btn);}
+ const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Schließen';close.onclick=()=>dialog.close();dialog.appendChild(close);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.appendChild(dialog);dialog.showModal();
+}
+function openBookingActions(b){
+ if(bookingIsFinished(b,bookingListNow())){alert('Diese Buchung ist abgelaufen.');return;}
+ const dialog=document.createElement('dialog');dialog.className='booking-action-dialog';
+ const title=document.createElement('h3');title.textContent='Buchung verwalten';dialog.appendChild(title);const detail=document.createElement('p');detail.textContent=(b.member_name||'Buchung')+' · '+bookingRange(b)+' Uhr';detail.style.margin='0 0 16px';dialog.appendChild(detail);
+ for(const [label,action] of [['Notiz bearbeiten',()=>editBookingNote(b)],['Notiz entfernen',()=>saveBookingNote(b,'')],['Buchung stornieren',()=>cancelBooking(b.id,b)],['Schließen',()=>{}]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.className=label==='Buchung stornieren'?'danger':'secondary';button.onclick=()=>{dialog.close();action();};dialog.appendChild(button);}
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.appendChild(dialog);dialog.showModal();
+}
+async function refreshAfterBookingAction(){
+ await loadBookings();await loadMyBookings();if(member?.role==='admin')await loadAdminBookings();
+}
+async function saveBookingNote(b,note){
+ if(bookingActionBusy)return;
+ if(bookingIsFinished(b,bookingListNow())){alert('Diese Buchung ist abgelaufen.');return;}
+ if([...note].length>100){alert('Maximal 100 Zeichen.');return;}
+ bookingActionBusy=true;
+ try{const {error}=await db.rpc('update_booking_note',{p_booking_id:b.id,p_note:note});if(error){alert(error.message);return;}await refreshAfterBookingAction();}catch(e){alert('Aktualisierung fehlgeschlagen: '+e.message);}finally{bookingActionBusy=false;}
+}
+async function editBookingNote(b){
+ if(bookingActionBusy)return;
+ const note=prompt('Notiz (max. 100 Zeichen; leer = entfernen):',b.note||'');
+ if(note!==null)await saveBookingNote(b,note);
+}
 async function cancelBooking(id,b){
-
-  if(!bookingIsFuture(b)){alert('Diese Buchung hat bereits begonnen oder ist vergangen.');return;}
-
-  if(!confirm('Buchung wirklich stornieren?')) return;
-  if(!bookingIsFuture(b)){alert('Diese Buchung hat bereits begonnen oder ist vergangen.');return;}
-
-  const {error}=await db
-    .from('bookings')
-    .delete()
-    .eq('id',id);
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  await loadBookings();
-  await loadMyBookings();
-  if(member?.role==='admin') await loadAdminBookings();
+ if(bookingActionBusy)return;
+ const now=bookingListNow();
+ if(bookingIsFinished(b,now)){alert('Diese Buchung ist abgelaufen.');return;}
+ const running=b.booking_date===now.date&&bookingStart(b)<=now.minute;
+ if(!confirm(running?'Laufende Buchung wirklich beenden?':'Buchung wirklich stornieren?'))return;
+ bookingActionBusy=true;
+ try{const {error}=await db.rpc('cancel_booking',{p_booking_id:id});if(error){alert(error.message);return;}await refreshAfterBookingAction();}catch(e){alert('Aktualisierung fehlgeschlagen: '+e.message);}finally{bookingActionBusy=false;}
 }
 
 // MITGLIEDERVERWALTUNG
@@ -2723,7 +2777,7 @@ async function loadAdminBookings() {
 
   const { data, error } = await db
     .from('booking_calendar')
-    .select('id,facility_name,booking_date,start_hour,start_minute,duration_minutes,member_name')
+    .select('id,facility_name,booking_date,start_hour,start_minute,duration_minutes,member_name,note')
     .order('booking_date', { ascending: false })
     .order('start_hour', { ascending: false })
     .order('start_minute', { ascending: false });
@@ -2897,7 +2951,7 @@ if(!key.data?.publicKey) throw new Error('Antwort enthält keinen öffentlichen 
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBytes(key.data.publicKey.trim())});
   await pushStore(uid,sub);
   try{pushSetConsent(uid,true);}catch(e){status.textContent='Gerät registriert, aber automatische Wiederanmeldung kann nicht gespeichert werden.';return;}
-  status.textContent='Dieses Gerät ist registriert. Bereit für eine Testmitteilung.';
+  status.textContent='Dieses Gerät ist für Push-Benachrichtigungen registriert.';
  }catch(e){status.textContent='Aktivierung fehlgeschlagen: '+e.message;}finally{pushBusy=false;button.disabled=false;}
 }
 async function pushDetach(unsubscribe=true){
@@ -2917,33 +2971,33 @@ async function mhRpc(name,args={}){const r=await db.rpc(name,args);if(r.error)th
 function mhField(parent,label,value='',type='text'){const l=mhNode(parent,'label',label);const i=mhNode(l,'input');i.type=type;i.value=value??'';return i;}
 function mhDetails(parent,title){const d=mhNode(parent,'details');d.className='booking-fold';mhNode(d,'summary',title);return d;}
 function mhLine(parent,label,value){mhNode(parent,'p',label+': '+(value||'Keine Angabe'));}
+async function mhThumbnail(target,id){try{const a=await mhRpc('stall_care_get_photo',{p_horse_id:id});if(!a.has_photo||!target.isConnected)return;const r=await db.storage.from(a.bucket).download(a.path);if(r.error||!target.isConnected)return;const img=document.createElement('img');img.alt='';const url=URL.createObjectURL(r.data);img.onload=()=>{URL.revokeObjectURL(url);if(target.isConnected)target.replaceChildren(img);};img.onerror=()=>URL.revokeObjectURL(url);img.src=url;}catch(e){/* Disabled module or unavailable photo: retain placeholder. */}}
 async function mhLoad(){
  const root=document.getElementById('mhContent');root.replaceChildren();if(!member?.active||!member?.approved)return;
  const status=mhNode(root,'p','Pferde werden geladen …');
  try{
  const horses=await mhRpc('stall_my_horses');const req=await db.from('stall_horse_requests').select('id,horse_name,status,notes,created_at').eq('member_id',user.id).order('created_at',{ascending:false});if(req.error)throw req.error;
  status.remove();if(!horses.length)mhNode(root,'p','Noch keine freigegebene Pferdeakte.');
- for(const h of horses){const d=mhDetails(root,h.name);d.addEventListener('toggle',async()=>{if(!d.open)return;while(d.children.length>1)d.lastChild.remove();const body=mhNode(d,'div');try{await mhHorse(body,h);}catch(e){mhNode(body,'p',e.message);}});}
- const form=mhDetails(root,'+ Pferdeakte anlegen');mhNode(form,'p','Der Administrator ordnet dein Pferd dem bestehenden Stallmanagement zu.');const name=mhField(form,'Pferdename');const notes=mhField(form,'Hinweis zur Zuordnung');
+ for(const h of horses){const d=mhDetails(root,h.name);d.classList.add('mh-horse');const summary=d.firstElementChild;const thumb=document.createElement('span');thumb.className='mh-thumb';thumb.textContent='🐴';thumb.setAttribute('aria-hidden','true');const nameSpan=document.createElement('span');nameSpan.className='c17name';nameSpan.textContent=h.name;summary.replaceChildren(thumb,nameSpan);summary.setAttribute('aria-label',h.name+' – Pferdeakte öffnen oder schließen');void mhThumbnail(thumb,h.id);d.addEventListener('toggle',async()=>{if(!d.open)return;while(d.children.length>1)d.lastChild.remove();const body=mhNode(d,'div');try{await mhHorse(body,h);}catch(e){mhNode(body,'p',e.message);}});}
+ const actions=mhNode(root,'div');actions.className='mh-actions';const form=mhDetails(actions,'+ Pferd hinzufügen');form.classList.add('mh-add');mhNode(form,'p','Der Administrator ordnet dein Pferd dem bestehenden Stallmanagement zu.');const name=mhField(form,'Pferdename');const notes=mhField(form,'Hinweis zur Zuordnung');
  mhButton(form,'Antrag absenden',async()=>{if(!name.value.trim())throw new Error('Bitte Pferdenamen eingeben.');const r=await db.from('stall_horse_requests').insert({member_id:user.id,horse_name:name.value.trim(),notes:notes.value.trim()||null});if(r.error)throw r.error;await mhLoad();});
- if(req.data.length){const a=mhDetails(root,'Meine Anträge ('+req.data.length+')');for(const r of req.data)mhLine(a,r.horse_name,({pending:'Wartet auf Bestätigung',approved:'Genehmigt',rejected:'Abgelehnt'})[r.status]);}
+ const pending=req.data.filter(r=>r.status==='pending');const closed=req.data.filter(r=>r.status!=='pending');const a=mhDetails(actions,'Meine Zuordnungsanträge ('+pending.length+' offen)');a.classList.add('mh-requests');if(!pending.length)mhNode(a,'p','Keine offenen Anträge.');for(const r of pending)mhLine(a,r.horse_name,'Wartet auf Bestätigung');if(closed.length){const archive=mhDetails(a,'Abgeschlossene Anträge ('+closed.length+')');archive.classList.add('mh-archive');for(const r of closed)mhLine(archive,r.horse_name,({approved:'Genehmigt',rejected:'Abgelehnt'})[r.status]||r.status);}
  }catch(e){status.textContent='Pferdeakten: '+e.message;}
 }
-async function mhHorse(body,h){
- const id={p_horse_id:h.id};const owner=await mhRpc('stall_is_horse_owner',id);mhNode(body,'p',owner?'Pferdebesitzer':'Reitbeteiligung – Lesezugriff');
- const master=mhDetails(body,'Stammdaten');master.open=true;
+async function c16Master(master,h,owner){
+ const id={p_horse_id:h.id};
  const fields=[['Rasse','breed','text'],['Geburtsdatum','birth_date','date'],['Geschlecht','sex','text'],['Stockmaß (cm)','height_cm','number'],['Farbe','color','text']];const inputs={};
  for(const [label,key,type] of fields){if(owner)inputs[key]=mhField(master,label,h[key],type);else mhLine(master,label,h[key]);}
  if(owner)mhButton(master,'Stammdaten speichern',async()=>{const args={...id};for(const [,key] of fields)args['p_'+key]=inputs[key].value.trim()||null;if(args.p_height_cm!==null)args.p_height_cm=Number(args.p_height_cm);await mhRpc('stall_update_my_horse',args);for(const [,key] of fields)h[key]=args['p_'+key];alert('Stammdaten gespeichert.');});
- const loc=mhDetails(body,'Standort und Tagesplanung');const care=mhDetails(body,'Fütterung und Versorgung');
- const results=await Promise.allSettled([mhRpc('stall_my_horse_location',id),mhRpc('stall_my_horse_schedule',id),mhRpc('stall_my_horse_care',id)]);
- const show=(r,parent,fn)=>{if(r.status==='rejected')mhNode(parent,'p',r.reason.message);else fn(r.value||[]);};
- show(results[0],loc,rows=>{for(const r of rows)mhLine(loc,'Aktuell geplanter Standort',[r.area_name,r.place_name].filter(Boolean).join(' – '));if(!rows.length)mhNode(loc,'p','Kein aktuell gültiger Aufenthaltsplan.');});
- show(results[1],loc,rows=>{for(const r of rows){mhNode(loc,'h4',stallSeasonLabel(r.season));mhLine(loc,'Tagsüber ab '+(r.day_starts_at||'').slice(0,5),[r.day_area,r.day_place].filter(Boolean).join(' – '));mhLine(loc,'Nachts ab '+(r.night_starts_at||'').slice(0,5),[r.night_area,r.night_place].filter(Boolean).join(' – '));}});
- show(results[2],care,rows=>{for(const r of rows){mhLine(loc,'Zuletzt hinterlegter Standort',[r.area_name,r.place_name].filter(Boolean).join(' – '));for(const [label,key] of [['Futter morgens','feed_morning'],['Futter mittags','feed_noon'],['Futter abends','feed_evening'],['Fütterungshinweise','feed_notes'],['Extras morgens','extra_morning'],['Extras mittags','extra_noon'],['Extras abends','extra_evening'],['Weitere Extras','extra_notes']])mhLine(care,label,r[key]);}});
- if(owner){const share=mhDetails(body,'Reitbeteiligungen');await mhShares(share,h.id);}
+ }
+async function mhHorse(body,h){
+ const owner=await mhRpc('stall_is_horse_owner',{p_horse_id:h.id});
+ if(!body.isConnected)return;
+ try{await c15PhotoHeader(body,h);}catch(e){if(body.isConnected)mhNode(body,'p',h.name);}
+ if(!body.isConnected)return;
+ c12Horse(body,h.id,owner,owner,h);
 }
-async function mhShares(parent,id){while(parent.children.length>1)parent.lastChild.remove();const list=await mhRpc('stall_my_riding_shares',{p_horse_id:id});for(const r of list){const line=mhNode(parent,'div');mhNode(line,'p',r.full_name+' ('+r.username+')');mhButton(line,'Freigabe entziehen',async()=>{if(!confirm('Lesezugriff wirklich entziehen?'))return;await mhRpc('stall_revoke_riding_share',{p_horse_id:id,p_contact_id:r.contact_id});await mhShares(parent,id);});}const input=mhField(parent,'Benutzername');mhButton(parent,'Reitbeteiligung freigeben',async()=>{if(!input.value.trim())throw new Error('Bitte Benutzername eingeben.');if(!confirm('Dieser Person Lesezugriff auf Stammdaten, Standort und Versorgung geben?'))return;await mhRpc('stall_grant_riding_share',{p_horse_id:id,p_username:input.value.trim()});await mhShares(parent,id);});}
+async function mhShares(parent,id){while(parent.children.length>1)parent.lastChild.remove();const list=await mhRpc('stall_my_riding_shares',{p_horse_id:id});for(const r of list){const line=mhNode(parent,'div');mhNode(line,'p',r.full_name+' ('+r.username+')');mhButton(line,'Freigabe entziehen',async()=>{if(!confirm('Lesezugriff wirklich entziehen?'))return;await mhRpc('stall_revoke_riding_share',{p_horse_id:id,p_contact_id:r.contact_id});await mhShares(parent,id);});}const input=mhField(parent,'Benutzername');mhButton(parent,'Reitbeteiligung freigeben',async()=>{if(!input.value.trim())throw new Error('Bitte Benutzername eingeben.');if(!confirm('Dieser Person Lesezugriff auf die Pferdeakte geben?'))return;await mhRpc('stall_grant_riding_share',{p_horse_id:id,p_username:input.value.trim()});await mhShares(parent,id);});}
 async function mhAdminLoad(){const root=document.getElementById('mhAdminContent');root.replaceChildren();if(!stallAdminAllowed())return;try{const [r,h,m]=await Promise.all([db.from('stall_horse_requests').select('*').order('created_at',{ascending:false}),db.from('stall_horses').select('id,name,active').order('name'),db.from('members').select('id,username,full_name')]);for(const x of [r,h,m])if(x.error)throw x.error;const names=new Map(m.data.map(x=>[x.id,x.username||x.full_name]));const pending=r.data.filter(x=>x.status==='pending');mhNode(root,'p',pending.length+' offene Anträge');for(const q of pending){const d=mhDetails(root,q.horse_name+' – '+(names.get(q.member_id)||q.member_id));mhLine(d,'Hinweis',q.notes);const select=mhNode(d,'select');const empty=mhNode(select,'option','Bitte vorhandenes Pferd auswählen');empty.value='';for(const horse of h.data.filter(x=>x.active!==false)){const o=mhNode(select,'option',horse.name);o.value=horse.id;}const review=async(status)=>{if(status==='approved'&&!select.value)throw new Error('Bitte Pferd auswählen.');if(!confirm(status==='approved'?'Besitzerzuordnung verbindlich bestätigen?':'Antrag ablehnen?'))return;const res=await db.from('stall_horse_requests').update({status,horse_id:status==='approved'?select.value:null,reviewed_at:new Date().toISOString()}).eq('id',q.id).eq('status','pending').select('id');if(res.error)throw res.error;if(!res.data.length)throw new Error('Antrag bereits bearbeitet.');await mhAdminLoad();};mhButton(d,'Genehmigen',()=>review('approved'));mhButton(d,'Ablehnen',()=>review('rejected'));}const archive=mhDetails(root,'Bearbeitete Anträge');for(const q of r.data.filter(x=>x.status!=='pending'))mhLine(archive,q.horse_name+' – '+(names.get(q.member_id)||q.member_id),q.status==='approved'?'Genehmigt':'Abgelehnt');}catch(e){mhNode(root,'p',e.message);}}
 document.getElementById('mhFold').addEventListener('toggle',()=>{if(document.getElementById('mhFold').open)void mhLoad();});
 document.getElementById('mhAdminFold').addEventListener('toggle',()=>{if(document.getElementById('mhAdminFold').open)void mhAdminLoad();});
@@ -3074,7 +3128,7 @@ editor(scFold(st,'+ Reitschüler anlegen'),null);for(const s of students)editor(
 const pl=scFold(root,'Eltern- und Kinderkonten ('+links.length+')');const pb=scBox(pl),pa=scSelect(pb,'Elternkonto',[['','Bitte auswählen'],...mo]),ch=scSelect(pb,'Kind',[['','Bitte auswählen'],...so]);scBtn(pb,'Verknüpfung vorbereiten',async()=>{if(!pa.value||!ch.value)throw Error('Bitte beide Konten auswählen.');await scResult(db.from('school_parent_links').insert({parent_member_id:pa.value,student_id:ch.value,active:false}).select('id').single());});for(const l of links){const b=scBox(pl);scEl(b,'p',memberLabel(l.parent_member_id)+' → '+sn(l.student_id));scEl(b,'small',l.active?'Freigegeben':'Deaktiviert');scBtn(b,l.active?'Freigabe entziehen':'Freigeben',async()=>{if(!l.active&&!confirm('Berechtigung für dieses Kind geprüft?'))throw Error('Freigabe abgebrochen.');await scResult(db.from('school_parent_links').update({active:!l.active}).eq('id',l.id).select('id').single());});}
 const ins=scFold(root,'Reitlehrerverwaltung');for(const r of roles.filter(r=>r.role==='instructor')){const b=scBox(ins);scEl(b,'p',memberLabel(r.member_id)+' – '+(r.active?'aktiv':'inaktiv'));let selected=r.calendar_color||scTeacherColor(r.member_id,roles);scEl(b,'strong','Kalenderfarbe');const palette=scEl(b,'div');palette.className='sc-palette';const colors=[...new Set([selected,'#864ffe','#355f89','#2563eb','#367579','#396348','#a33f55','#b45309','#855b32','#76528b','#4955a0','#be185d'].map(x=>x.toLowerCase()))];selected=selected.toLowerCase();const preview=scEl(b,'p');preview.className='sc-color-preview';const refresh=()=>{for(const sw of palette.children){const on=sw.dataset.color===selected;sw.setAttribute('aria-pressed',String(on));sw.textContent=on?'✓':'';}preview.textContent='Ausgewählt: '+selected;preview.style.borderLeftColor=selected;};for(const color of colors){const sw=scEl(palette,'button');sw.type='button';sw.dataset.color=color;sw.style.backgroundColor=color;sw.setAttribute('aria-label','Farbe '+color);sw.disabled=!scMain;sw.onclick=()=>{selected=color;refresh();};}refresh();if(scMain)scBtn(b,'Farbe speichern',()=>scResult(db.from('school_user_roles').update({calendar_color:selected}).eq('id',r.id).select('id').single()));}scEl(ins,'p','Reitlehrerrollen werden unter Benutzerrollen verwaltet. Unterrichtstermine werden unten verwaltet. Vertretungen folgen später.');
 const rl=scFold(root,'Benutzerrollen');if(scMain){const b=scBox(rl),m=scSelect(b,'Mitglied',[['','Bitte auswählen'],...mo]),r=scSelect(b,'Rolle',Object.entries(scRoleNames));scBtn(b,'Rolle vorbereiten',async()=>{if(!m.value)throw Error('Mitglied auswählen.');await scResult(db.from('school_user_roles').insert({member_id:m.value,role:r.value,active:false}).select('id').single());});}for(const r of roles){const b=scBox(rl);scEl(b,'p',memberLabel(r.member_id)+' – '+scRoleNames[r.role]+' – '+(r.active?'aktiv':'inaktiv'));if(scMain)scBtn(b,r.active?'Deaktivieren':'Aktivieren',()=>scResult(db.from('school_user_roles').update({active:!r.active}).eq('id',r.id).select('id').single()));}
-const ft=scFold(root,'Funktionsfreischaltungen');scEl(ft,'p','V31.10: Verwaltung. Schüler- und Elternoberfläche sowie Abrechnung folgen.');for(const f of features){const b=scBox(ft);scEl(b,'p',f.label+' – '+(f.enabled?'Global aktiv':'Global deaktiviert'));if(scMain)scBtn(b,f.enabled?'Global deaktivieren':'Global aktivieren',async()=>{if(!confirm('Globale Freigabe ändern? Persönliche Einstellungen haben Vorrang.'))throw Error('Abgebrochen.');await scResult(db.from('school_features').update({enabled:!f.enabled}).eq('feature_key',f.feature_key).select('feature_key').single());});}
+const ft=scFold(root,'Funktionsfreischaltungen');scEl(ft,'p','V31.11: Verwaltung. Schüler- und Elternoberfläche sowie Abrechnung folgen.');for(const f of features){const b=scBox(ft);scEl(b,'p',f.label+' – '+(f.enabled?'Global aktiv':'Global deaktiviert'));if(scMain)scBtn(b,f.enabled?'Global deaktivieren':'Global aktivieren',async()=>{if(!confirm('Globale Freigabe ändern? Persönliche Einstellungen haben Vorrang.'))throw Error('Abgebrochen.');await scResult(db.from('school_features').update({enabled:!f.enabled}).eq('feature_key',f.feature_key).select('feature_key').single());});}
 if(scMain){const personal=scFold(ft,'Persönliche Freigaben'),b=scBox(personal),m=scSelect(b,'Mitglied',[['','Bitte auswählen'],...mo]),f=scSelect(b,'Funktion',features.map(x=>[x.feature_key,x.label])),v=scSelect(b,'Einstellung',[['true','Freigeben'],['false','Sperren'],['default','Globale Einstellung übernehmen']]);scBtn(b,'Einstellung speichern',async()=>{if(!m.value)throw Error('Mitglied auswählen.');if(v.value==='default')await scResult(db.from('school_user_features').delete().eq('member_id',m.value).eq('feature_key',f.value));else await scResult(db.from('school_user_features').upsert({member_id:m.value,feature_key:f.value,enabled:v.value==='true',updated_at:new Date().toISOString()},{onConflict:'member_id,feature_key'}).select('member_id').single());});for(const o of overrides)scEl(personal,'p',memberLabel(o.member_id)+' – '+(features.find(f=>f.feature_key===o.feature_key)?.label||o.feature_key)+' – '+(o.enabled?'freigegeben':'gesperrt'));}
 try{await scStudentAdmin(root,students,roles,sorted,()=>epoch===scEpoch&&user?.id===uid&&scAdmin&&msgAllowed());}catch(e){if(epoch===scEpoch)scEl(root,'p','Reitkinderzuordnungen: '+e.message);}if(epoch!==scEpoch||user?.id!==uid)return;try{await scTeaching(root,students,roles,mo,epoch,uid,sorted);}catch(e){if(epoch===scEpoch)scEl(root,'p','Unterrichtsverwaltung: '+e.message); }if(epoch!==scEpoch||user?.id!==uid)return;[...root.querySelectorAll('details')].forEach(d=>{if(opened.has(d.firstElementChild?.textContent))d.open=opened.get(d.firstElementChild?.textContent);});status.textContent='Verwaltung geladen.';}catch(e){if(epoch===scEpoch){root.replaceChildren();status.textContent='Laden fehlgeschlagen: '+(e.message||String(e));}}}
 
@@ -3218,7 +3272,7 @@ function scAttendance(parent,l,valid){
  panel.addEventListener('toggle',()=>{if(panel.open)load();});
 }
 
-// V31.10: getrennte, ausschließlich RPC-basierte Lehrer-Leseansicht.
+// V31.11: getrennte, ausschließlich RPC-basierte Lehrer-Leseansicht.
 let scTeacherDate='', scTeacherRequest=0, scTeacherView='week', scTeacherFull=false;
 function scTeacherAdd(d,n){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
 function scTeacherToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
@@ -3319,5 +3373,79 @@ db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'||event==='PASSWORD_R
 
 </script>
 
+<script>
+// V31.12: separate care workspace; existing live care remains until cutover.
+const c12Periods={morning:'Morgens',noon:'Mittags',evening:'Abends',day:'Tagsüber',night:'Nachts',anytime:'Jederzeit',all:'Alles'};
+const c12Cats={blanket:'Decke',boots:'Gamaschen',bell_boots:'Hufglocken',fly_mask:'Fliegenmaske',grazing_muzzle:'Fressbremse',hoof_care:'Hufpflege',grooming:'Pflege',special_care:'Sonderpflege',other:'Sonstiges'};
+const c12Today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date());
+const c12Rpc=(n,a={})=>mhRpc('stall_care_'+n,a);
+const c12Id=()=>crypto.randomUUID();
+function c12Select(p,label,opts,value){const l=mhNode(p,'label',label),s=mhNode(l,'select');for(const [k,v] of Object.entries(opts)){const o=mhNode(s,'option',v);o.value=k;}if(value!=null)s.value=value;return s;}
+function c12Field(p,l,v='',t='text'){return mhField(p,l,v,t);}
+function c12Text(r){if(r.no_feed)return 'Kein Zusatzfutter'+(r.notes?' · '+r.notes:'');if(r.feed_name)return `${r.feed_name}: ${r.quantity} ${r.unit}`+[r.preparation,r.notes].filter(Boolean).map(x=>' · '+x).join('');if(r.category==='blanket')return (r.blanket_required?`Decke ${r.blanket_grams} g${r.neck_required?' · Halsteil':''}`:'Ohne Decke')+' · '+r.instruction;return r.title+' · '+r.instruction;}
+function c12Rows(p,rows){if(!rows.length)mhNode(p,'p','Keine Angaben hinterlegt');for(const r of rows)mhNode(p,'p',c12Text(r)+(r.valid_until?' · bis '+r.valid_until:''));}
+async function c15PhotoHeader(body,h){
+ const a=await c12Rpc('get_photo',{p_horse_id:h.id});if(!body.isConnected)return;
+ const head=document.createElement('div');head.className='c15head';body.prepend(head);
+ const frame=mhNode(head,'div');frame.className='c17frame';const pic=mhNode(frame,'button','🐴');pic.type='button';pic.className='c15pic';pic.setAttribute('aria-label','Profilfoto ansehen');
+ const info=mhNode(head,'div');mhNode(info,'strong',h.name);mhNode(info,'p',[h.breed,h.sex,h.height_cm? h.height_cm+' cm':null,h.color].filter(Boolean).join(' · '));
+ const storage=db.storage.from(a.bucket);let blob=null;let has=a.has_photo;let busy=false;
+ const status=mhNode(info,'small');status.setAttribute('role','status');
+ const show=async()=>{pic.textContent='🐴';blob=null;if(has){const r=await storage.download(a.path);if(r.error)throw r.error;if(!head.isConnected)return;blob=r.data;pic.replaceChildren();const img=mhNode(pic,'img');img.alt=h.name;const u=URL.createObjectURL(blob);img.onload=img.onerror=()=>URL.revokeObjectURL(u);img.src=u;}pic.disabled=!has;};
+ pic.onclick=()=>{if(!blob)return;const dialog=document.createElement('dialog');dialog.className='c15dialog';document.body.append(dialog);const img=mhNode(dialog,'img');img.alt=h.name;const u=URL.createObjectURL(blob);img.src=u;mhButton(dialog,'Schließen',()=>dialog.close());dialog.addEventListener('close',()=>{URL.revokeObjectURL(u);dialog.remove();},{once:true});dialog.showModal();};
+ if(a.can_edit){const f=mhNode(info,'input');f.type='file';f.accept='image/*';f.hidden=true;const menu=mhNode(frame,'details');menu.className='c17camera';const edit=mhNode(menu,'summary','📷');edit.setAttribute('aria-label','Foto verwalten');const change=mhButton(menu,'Foto ändern',()=>{menu.open=false;f.click();});const remove=mhButton(menu,'Foto entfernen',async()=>{if(busy||!has||!confirm('Profilfoto entfernen?'))return;busy=true;change.disabled=true;try{const r=await storage.remove([a.path]);if(r.error)throw r.error;has=false;await show();refreshThumb();menu.open=false;remove.hidden=true;status.textContent='Foto entfernt.';}finally{busy=false;change.disabled=false;}});remove.hidden=!has;
+ const refreshThumb=()=>{const t=body.parentElement?.querySelector('summary .mh-thumb');if(t){t.textContent='🐴';if(has)void mhThumbnail(t,h.id);}};
+ f.onchange=async()=>{const file=f.files[0];if(!file||busy)return;busy=true;change.disabled=true;remove.disabled=true;status.textContent='Foto wird gespeichert …';const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const scale=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!b||b.size>2097152)throw Error('Bild zu groß');const r=await storage.upload(a.path,b,{upsert:true,contentType:'image/jpeg',cacheControl:'0'});if(r.error)throw r.error;has=true;remove.hidden=false;await show();refreshThumb();status.textContent='Foto gespeichert.';}catch(e){status.textContent='Foto: '+e.message;}finally{URL.revokeObjectURL(u);f.value='';busy=false;change.disabled=false;remove.disabled=false;}};
+ }
+ await show();
+ if(head.isConnected)body.parentElement.classList.add('c17expanded');
+}
+const c13Labels={...c12Periods,notes:'Besondere Hinweise',anytime:'Sonstige Hinweise'};
+const c13Keys={feeding:['morning','noon','evening','notes'],instruction:['day','night','anytime']};
+function c13Line(p,k,r){const line=mhNode(p,'div');line.className='c13line';mhNode(line,'strong',c13Labels[k]);mhNode(line,'p',r?.content||'Keine Angabe');if(r?.mode==='temporary'||r?.temporary)mhNode(line,'small','Vorübergehend bis '+r.valid_until);}
+async function c13Plan(p,id,section){
+ const a=await c12Rpc('get_text_plan',{p_horse_id:id,p_section:section});if(!p.isConnected)return;p.replaceChildren();
+ const keys=c13Keys[section];mhNode(p,'h3',section==='feeding'?'Fütterung':'Decken & Extras');
+ if(!a.can_edit){for(const k of keys)c13Line(p,k,a.effective[k]);return;}
+ if(Object.keys(a.temporary||{}).length){mhNode(p,'p','Es bestehen noch befristete Angaben. Bitte durch die Administration klären, bevor dieser Plan bearbeitet wird.');for(const k of keys)c13Line(p,k,a.effective[k]);return;}
+ const fields={},source=a.standard||{};
+ for(const k of keys){const l=mhNode(p,'label',c13Labels[k]);const t=mhNode(l,'textarea');t.rows=2;t.maxLength=4000;t.placeholder='Hier eingeben …';t.value=source[k]?.content||'';fields[k]=t;}
+ const dirty=()=>keys.some(k=>fields[k].value.trim()!==(source[k]?.content||''));p.careDirty=dirty;
+ const status=mhNode(p,'p');status.setAttribute('role','status');
+ mhButton(p,'Speichern',async()=>{const ks=keys.filter(k=>fields[k].value.trim()!==(source[k]?.content||''));if(!ks.length){status.textContent='Keine Änderungen.';return;}await c12Rpc('save_text_plan',{p_horse_id:id,p_section:section,p_fields:Object.fromEntries(ks.map(k=>[k,fields[k].value])),p_expected_revisions:Object.fromEntries(ks.map(k=>[k,source[k]?.revision??null]))});await c13Plan(p,id,section);if(p.isConnected)mhNode(p,'p','Gespeichert ✓');});
+}
+async function c12Feed(p,id){return c13Plan(p,id,'feeding');}
+async function c12Instructions(p,id){return c13Plan(p,id,'instruction');}
+function c14Date(v){return v?String(v).split('-').reverse().join('.'):'';}
+async function c12Prevention(p,id){
+ const [rows,types]=await Promise.all([c12Rpc('get_prevention',{p_horse_id:id}),c12Rpc('get_prevention_types')]);if(!p.isConnected)return;p.replaceChildren();p.careDirty=()=>false;
+ const head=mhNode(p,'div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';mhNode(head,'h3','Vorsorge');const form=mhNode(p,'div');const list=mhNode(p,'div');
+ const editor=(r,repeat=false)=>{form.replaceChildren();mhNode(form,'h4',repeat?'Erneut durchgeführt':r?'Eintrag bearbeiten':'Neuer Eintrag');const type=c12Select(form,'Art der Vorsorge',Object.fromEntries(types.map(x=>[x.code,x.name])),r?.prevention_type),done=c12Field(form,'Durchgeführt am',repeat?c12Today():r?.performed_on,'date'),due=c12Field(form,'Nächster Termin (optional)',repeat?'':r?.next_due_on,'date'),provider=c12Field(form,'Durchgeführt von (optional)',r?.provider),cost=c12Field(form,'Kosten (€, optional)',repeat?'':r?.costs,'number');cost.step='.01';cost.min='0';const note=mhNode(mhNode(form,'label','Notizen (optional)'),'textarea');note.value=repeat?'':r?.notes||'';note.maxLength=4000;if(repeat)type.disabled=true;p.careDirty=()=>true;
+ mhButton(form,'Speichern',async()=>{const common={p_performed_on:done.value||null,p_next_due_on:due.value||null,p_provider:provider.value||null,p_costs:cost.value===''?null:Number(cost.value),p_notes:note.value||null};if(repeat)await c12Rpc('repeat_prevention',{...common,p_id:r.id,p_expected_revision:r.revision,p_new_id:c12Id()});else await c12Rpc('save_prevention',{...common,p_id:r?.id||c12Id(),p_horse_id:id,p_type:type.value,p_title:type.selectedOptions[0].textContent,p_interval_days:r?.interval_days??null,p_expected_revision:r?.revision??null});await c12Prevention(p,id);});mhButton(form,'Abbrechen',async()=>{form.replaceChildren();p.careDirty=()=>false;}).classList.add('secondary');form.scrollIntoView({block:'nearest'});};
+ mhButton(head,'+ Eintrag',async()=>editor(null)).style.width='auto';
+ const render=(parent,r,editable)=>{const d=mhNode(parent,'div');d.className='stall-quick';const top=mhNode(d,'div');top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';mhNode(top,'strong',r.type_name||r.title);if(editable){const btn=mhButton(top,'✎',async()=>editor(r));btn.style.width='auto';btn.setAttribute('aria-label','Eintrag bearbeiten');}if(r.performed_on)mhNode(d,'p','Zuletzt: '+c14Date(r.performed_on));if(r.next_due_on)mhNode(d,'p',({red:'🔴',orange:'🟠',yellow:'🟡',green:'🟢',gray:'⚪'})[r.due_color]+' Nächster Termin: '+c14Date(r.next_due_on));else mhNode(d,'small','Kein Folgetermin geplant');if(r.provider)mhNode(d,'p',r.provider);if(r.costs!=null)mhNode(d,'p',Number(r.costs).toLocaleString('de-DE',{style:'currency',currency:'EUR'}));if(r.notes)mhNode(d,'p',r.notes);if(editable&&r.status==='completed')mhButton(d,'Erneut durchgeführt',async()=>editor(r,true)).classList.add('secondary');if(editable&&r.status==='planned')mhButton(d,'Termin stornieren',async()=>{if(!confirm('Termin stornieren?'))return;await c12Rpc('cancel_prevention',{p_id:r.id,p_expected_revision:r.revision});await c12Prevention(p,id);}).classList.add('secondary');};
+ const current=rows.filter(r=>r.current_entry&&r.status!=='cancelled');for(const r of current)render(list,r,true);if(!current.length)mhNode(list,'p','Noch keine Vorsorge eingetragen.');const old=rows.filter(r=>!r.current_entry||r.status==='cancelled');if(old.length){const archive=mhDetails(list,'Vergangene Termine anzeigen');for(const r of old)render(archive,r,false);}
+}
+function c12History(p,rows){for(const r of rows){const d=mhDetails(p,[r.horse_name,r.changed_by_name,new Date(r.changed_at).toLocaleString('de-DE'),r.action].filter(Boolean).join(' · '));for(const [label,x] of [['Vorher',r.old_data],['Nachher',r.new_data]])if(x)mhNode(d,'p',label+': '+(Object.hasOwn(x,'content')?((c13Labels[x.period]||x.period)+': '+(x.content||'Keine Angabe')+(x.active===false?' (beendet)':'')+(x.valid_until?' · bis '+x.valid_until:'')):x.feed_name||x.category?c12Text(x):[x.title,x.performed_on,x.next_due_on,x.status].filter(Boolean).join(' · ')));}if(!rows.length)mhNode(p,'p','Keine Änderungen');}
+function c12Lazy(p,title,fn){const d=mhDetails(p,title);d.addEventListener('toggle',async()=>{if(!d.open)return;while(d.children.length>1)d.lastChild.remove();const b=mhNode(d,'div');try{await fn(b);}catch(e){if(b.isConnected)mhNode(b,'p','Nicht verfügbar: '+e.message);}});return d;}
+function c12Horse(p,id,owner,care=true,h){
+ const d=mhNode(p,'section');d.className='c13panel';
+ mhNode(d,'small','Datenerfassung – bisherige Versorgung bleibt im Stallmanagement gültig.');
+ const grid=mhNode(d,'div');grid.className='c13grid';const out=mhNode(d,'div');
+ const tabs=[['📋 Stammdaten',b=>c16Master(b,h,owner)],['🌾 Fütterung',b=>c12Feed(b,id)],['🧥 Decken & Extras',b=>c12Instructions(b,id)]];
+ if(owner){tabs.push(['🩺 Vorsorge',b=>c12Prevention(b,id)],['👥 Reitbeteiligungen',async b=>{mhNode(b,'h3','Reitbeteiligungen');await mhShares(b,id);}]);}
+ tabs.push(['Änderungshistorie',async b=>c12History(b,await c12Rpc('get_history',{p_horse_id:id}))]);
+ let selected=null;
+ for(const [label,fn] of tabs){const btn=mhButton(grid,label,async()=>{
+ if(out.firstElementChild?.careDirty?.()&&!confirm('Bereich wechseln? Nicht gespeicherte Änderungen gehen verloren.'))return;
+ const close=selected===btn;out.replaceChildren();for(const x of grid.children)x.setAttribute('aria-pressed','false');selected=null;if(close)return;
+ selected=btn;btn.setAttribute('aria-pressed','true');const b=mhNode(out,'div');try{await fn(b);}catch(e){if(b.isConnected)mhNode(b,'p','Nicht verfügbar: '+e.message);}
+ });btn.setAttribute('aria-pressed','false');}
+}
+async function c12Overview(p){const sel=c12Select(p,'Zeitraum',c13Labels,'all'),out=mhNode(p,'div');const load=async()=>{const a=await c12Rpc('get_text_overview');if(!out.isConnected)return;out.replaceChildren();for(const h of a.horses){const d=mhNode(out,'section');d.className='stall-quick';mhNode(d,'strong',h.horse_name+' · '+(h.stable_name||''));for(const [section,rows] of [['feeding',h.feeding],['instruction',h.instructions]])for(const k of c13Keys[section])if(sel.value==='all'||sel.value===k||k==='notes'||k==='anytime')c13Line(d,k,rows[k]);}};mhButton(p,'Aktualisieren',load);sel.onchange=()=>load().catch(e=>alert(e.message));await load();}
+const c12StaffRoot=document.getElementById('stallManagementFold');const c12Staff=mhDetails(c12StaffRoot,'Neue Versorgungsübersicht · Datenerfassung');mhNode(c12Staff,'p','Noch nicht für die tägliche Versorgung verwenden. Alte Pläne bleiben bis zur Umstellung gültig.');c12Lazy(c12Staff,'Versorgungsübersicht',c12Overview);c12Lazy(c12Staff,'Letzte Änderungen',async b=>c12History(b,await c12Rpc('get_recent_changes')));
+db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'||event==='PASSWORD_RECOVERY'){c12Staff.open=false;for(const d of c12Staff.querySelectorAll('details')){d.open=false;while(d.children.length>1)d.lastChild.remove();}document.getElementById('mhContent').replaceChildren();}});
+
+</script>
 </body>
 </html>
