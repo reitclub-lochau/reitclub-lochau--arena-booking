@@ -20,6 +20,15 @@ jobs:
       - name: Quellcode laden
         uses: actions/checkout@v4
 
+      - name: Deno installieren
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Push Quellcode pruefen
+        run: |
+          deno check supabase/functions/send-booking-notifications/index.ts
+
       - name: Supabase CLI installieren
         uses: supabase/setup-cli@v1
         with:
@@ -51,4 +60,3 @@ jobs:
           supabase functions deploy send-booking-notifications \
             --project-ref "$SUPABASE_PROJECT_ID" \
             --use-api
-
