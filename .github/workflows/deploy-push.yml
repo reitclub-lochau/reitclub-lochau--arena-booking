@@ -2,6 +2,12 @@ name: Supabase Push Deployment
 
 on:
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Live-Installation freigeben"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -11,6 +17,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Quellcode laden
+        uses: actions/checkout@v4
+
+      - name: Supabase CLI installieren
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Installation vorbereiten
+        run: |
+          supabase --version
+          test -s supabase/functions/send-booking-notifications/index.ts
+          echo "Push source available"
+
       - name: Supabase Verbindung
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -21,3 +41,14 @@ jobs:
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/functions"
           echo "Supabase connection successful"
+
+      - name: Push Funktion installieren
+        if: ${{ inputs.deploy }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          supabase functions deploy send-booking-notifications \
+            --project-ref "$SUPABASE_PROJECT_ID" \
+            --use-api
+
