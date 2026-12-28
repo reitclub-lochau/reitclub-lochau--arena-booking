@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reitclub Lochau – V31.12.19 + V46.1 – Mehrpferdebuchung</title>
+<title>Reitclub Lochau – V31.12.19 + V46.2 – Pferdezuordnung</title>
 <link rel="apple-touch-icon" href="reitclub_lochau_app_icon.png">
 <link rel="icon" type="image/png" href="reitclub_lochau_app_icon.png">
 <link rel="manifest" href="manifest-push.json">
@@ -462,6 +462,24 @@ button.compact-manage-menu{width:36px;min-width:36px;min-height:36px;margin:0;pa
 #mhContent .mh-requests > summary,#mhContent .mh-archive > summary {font-size:.9em;font-weight:normal;color:#52675a;justify-content:center;padding:12px 0;}
 #mhContent .mh-requests p {font-size:.9em;}
 #mhContent input {box-sizing:border-box;max-width:100%;}
+/* V46.2: zentrale Besitzerzuordnung */
+#paFold {border:1px solid #d6dfd6;border-radius:12px;padding:12px;margin:12px 0;}
+#paFold > summary{font-size:1.15em;}
+#paFold #paStatus{white-space:pre-wrap;overflow-wrap:anywhere;}
+#paFold .pa-counts{background:#edf2ed;border-radius:8px;padding:10px;font-weight:bold;}
+#paFold .pa-hint{font-size:.92em;color:#45574b;}
+#paFold .pa-horse{padding:10px 0;border-bottom:1px solid #e1e7e1;}
+#paFold .pa-horse:last-child{border-bottom:0;}
+#paFold .pa-horse p{font-size:.92em;margin:5px 0;overflow-wrap:anywhere;}
+#paFold .pa-row{display:flex;align-items:center;gap:10px;justify-content:space-between;}
+#paFold .pa-row label{display:flex;align-items:center;gap:10px;margin:0;font-weight:bold;flex:1;min-width:0;overflow-wrap:anywhere;}
+#paFold .pa-row input[type=checkbox]{width:24px;height:24px;flex-shrink:0;margin:0;accent-color:#3a6547;}
+#paFold .pa-row button{font-size:.86em;padding:8px 10px;flex-shrink:0;}
+#paFold .pa-selection{position:sticky;bottom:0;background:#f4f6f3;border:1px solid #b6c8b9;border-radius:10px;padding:10px;margin-top:12px;box-shadow:0 -3px 12px #203b2514;}
+#paFold .pa-selection[hidden]{display:none;}
+#paFold .pa-selection p{margin:0 0 8px;overflow-wrap:anywhere;}
+#paFold .pa-warn{color:#785016;}
+
 </style>
 <style>
 #bookingDate{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none} #bookingDate::-webkit-date-and-time-value{text-align:left;min-width:0} #bookingCard,#newBookingFold{min-width:0;max-width:100%;box-sizing:border-box} .compact-day-slot[role=button]{cursor:pointer} .compact-day-slot[role=button]:focus-visible{outline:2px solid #386548}
@@ -894,6 +912,36 @@ button.compact-manage-menu{width:36px;min-width:36px;min-height:36px;margin:0;pa
   <div class="card hidden" id="adminPanel">
   <details class="booking-fold" id="administrationFold">
   <summary>Administration</summary>
+  <details class="booking-fold admin-booking-fold" id="paFold">
+    <summary>🐴 Pferdezuordnung</summary>
+    <div class="pa-controls">
+      <button id="paRefresh" type="button" class="secondary">Aktualisieren</button>
+      <p id="paStatus" role="status" aria-live="polite"></p>
+      <div id="paBody" class="hidden">
+        <p id="paCounts" class="pa-counts"></p>
+        <label for="paMemberSearch">Mitglied suchen</label>
+        <input id="paMemberSearch" type="search" placeholder="Name oder Benutzername" autocomplete="off">
+        <label for="paMember">Einsteller / Mitglied auswählen</label>
+        <select id="paMember"></select>
+        <p id="paMemberInfo" class="pa-hint"></p>
+        <label for="paFilter">Pferde anzeigen</label>
+        <select id="paFilter">
+          <option value="all">Alle aktiven Pferde</option>
+          <option value="unlinked">Ohne registrierten Besitzer</option>
+          <option value="noowner">Ohne Besitzerkontakt</option>
+          <option value="mine">Pferde des ausgewählten Mitglieds</option>
+        </select>
+        <label for="paHorseSearch">Pferd oder Besitzer suchen</label>
+        <input id="paHorseSearch" type="search" placeholder="Name eingeben" autocomplete="off">
+        <div id="paList"></div>
+        <div id="paSelection" class="pa-selection" hidden>
+          <p id="paSelectionText"></p>
+          <button id="paSave" type="button">Auswahl zuordnen</button>
+          <button id="paClear" type="button" class="secondary">Auswahl zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  </details>
   <h3>Mitglieder verwalten</h3>
   <div id="membersList"></div>
 
@@ -2910,10 +2958,195 @@ async function logout(){
   }
 }
 
+// V46.2 – zentrale Verwaltung registrierter Pferdebesitzer; keine neuen Tabellen/RPCs.
+const paEl=id=>document.getElementById(id);
+let paData=null,paBusy=false,paEpoch=0,paSelected=new Set();
+function paAllowed(uid=user?.id){return paymentAdmin(uid)&&!pushSigningOut;}
+function paStatus(message){paEl('paStatus').textContent=message;}
+function paNode(parent,tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;parent.appendChild(n);return n;}
+function paReset(){
+  paEpoch++;paData=null;paBusy=false;paSelected.clear();
+  paEl('paBody').classList.add('hidden');paEl('paList').replaceChildren();paEl('paMember').replaceChildren();
+  paEl('paMemberSearch').value='';paEl('paHorseSearch').value='';paEl('paFilter').value='all';
+  paEl('paSelection').hidden=true;paEl('paMemberInfo').textContent='';paEl('paCounts').textContent='';paEl('paSelectionText').textContent='';
+  paEl('paRefresh').disabled=false;paEl('paFold').open=false;paStatus('');
+}
+async function paReadAll(table,columns){
+  const rows=[];const page=250;
+  for(let offset=0;;offset+=page){
+    const r=await db.from(table).select(columns).order('id',{ascending:true}).range(offset,offset+page-1);
+    if(r.error)throw r.error;
+    const batch=r.data||[];rows.push(...batch);if(batch.length<page)return rows;
+  }
+}
+function paByName(a,b){return String(a.name||a.full_name||'').localeCompare(String(b.name||b.full_name||''),'de');}
+async function paRead(){
+  const [members,horses,contacts,links]=await Promise.all([
+    paReadAll('members','id,full_name,username,active,approved'),
+    paReadAll('stall_horses','id,name,active'),
+    paReadAll('stall_contacts','id,full_name,member_id'),
+    paReadAll('stall_horse_contacts','id,horse_id,contact_id,role,emergency_priority')
+  ]);
+  const activeHorses=horses.filter(h=>h.active!==false).sort(paByName);
+  const contactMap=new Map(contacts.map(c=>[c.id,c]));
+  const memberMap=new Map(members.map(m=>[m.id,m]));
+  const ownerMap=new Map(activeHorses.map(h=>[h.id,[]]));
+  for(const l of links){
+    if(l.role!=='owner'||!ownerMap.has(l.horse_id))continue;
+    const contact=contactMap.get(l.contact_id);
+    if(!contact)throw new Error('Ein Besitzerkontakt konnte nicht gelesen werden. Bitte Berechtigungen prüfen.');
+    ownerMap.get(l.horse_id).push({...l,contact,member:memberMap.get(contact.member_id)||null});
+  }
+  return {members:members.sort(paByName),horses:activeHorses,contacts,ownerMap,memberMap};
+}
+function paOwners(hid,data=paData){return data?.ownerMap.get(hid)||[];}
+function paOwnLinks(hid,mid,data=paData){return mid?paOwners(hid,data).filter(o=>o.contact.member_id===mid):[];}
+function paRegistered(hid,data=paData){return paOwners(hid,data).some(o=>!!o.contact.member_id);}
+function paOwnerLabel(o){
+  // Kontaktnamen können veraltet sein; bei registrierten Personen den Mitgliedsnamen verwenden.
+  return (o.member?.full_name||o.contact.full_name||'Unbekannter Kontakt')+
+    (o.contact.member_id?(o.member?.active&&o.member?.approved?'':' (Konto nicht freigegeben/aktiv)'):' (extern)');
+}
+function paMemberOptions(preferred=paEl('paMember').value){
+  if(!paData)return;
+  const select=paEl('paMember'),q=paEl('paMemberSearch').value.trim().toLocaleLowerCase('de');
+  select.replaceChildren();let opt=paNode(select,'option','Bitte Mitglied auswählen');opt.value='';
+  for(const m of paData.members){
+    const name=m.full_name||m.username||'Unbenannt';
+    if(m.id!==preferred&&q&&!((name+' '+(m.username||'')).toLocaleLowerCase('de').includes(q)))continue;
+    const count=paData.horses.filter(h=>paOwnLinks(h.id,m.id).length>0).length;
+    opt=paNode(select,'option',name+(m.username&&m.username!==name?' · '+m.username:'')+' ('+count+' Pferd'+(count===1?'':'e')+')'+(!m.active||!m.approved?' – inaktiv/nicht freigegeben':''));opt.value=m.id;
+  }
+  select.value=paData.memberMap.has(preferred)?preferred:'';
+}
+function paRender(){
+  if(!paData||!paAllowed())return;
+  const mid=paEl('paMember').value,m=paData.memberMap.get(mid),q=paEl('paHorseSearch').value.trim().toLocaleLowerCase('de'),filter=paEl('paFilter').value;
+  const all=paData.horses,unlinked=all.filter(h=>!paRegistered(h.id)).length,noOwner=all.filter(h=>!paOwners(h.id).length).length;
+  paEl('paCounts').textContent=all.length+' Pferde · '+unlinked+' ohne registrierten Besitzer · '+noOwner+' ohne Besitzerkontakt';
+  const mine=m?all.filter(h=>paOwnLinks(h.id,mid).length):[];
+  paEl('paMemberInfo').textContent=m?('Zugeordnet: '+(mine.map(h=>h.name).join(', ')||'Noch keine Pferde')+(!m.active||!m.approved?' · Konto nicht freigegeben/aktiv. Keine neue Zuordnung möglich.':'')):'Mitglied auswählen, dann ein oder mehrere Pferde markieren. Bestehende Besitzer bleiben erhalten.';
+  const list=paEl('paList');list.replaceChildren();
+  const shown=all.filter(h=>{
+    const owners=paOwners(h.id);
+    if(filter==='mine'&&!paOwnLinks(h.id,mid).length)return false;
+    if(filter==='unlinked'&&paRegistered(h.id))return false;
+    if(filter==='noowner'&&owners.length)return false;
+    return !q||[h.name,...owners.map(paOwnerLabel)].join(' ').toLocaleLowerCase('de').includes(q);
+  });
+  if(!shown.length)paNode(list,'p',filter==='mine'&&!m?'Bitte zuerst ein Mitglied auswählen.':'Keine passenden Pferde.');
+  for(const h of shown){
+    const owners=paOwners(h.id),own=paOwnLinks(h.id,mid),box=paNode(list,'div');box.className='pa-horse';
+    const row=paNode(box,'div');row.className='pa-row';
+    const label=paNode(row,'label');
+    if(m&&m.active&&m.approved&&!own.length){
+      const ck=paNode(label,'input');ck.type='checkbox';ck.checked=paSelected.has(h.id);ck.disabled=paBusy;
+      ck.onchange=()=>{if(ck.checked)paSelected.add(h.id);else paSelected.delete(h.id);paRenderSelection();};
+    }
+    paNode(label,'span',h.name);
+    if(own.length){
+      const b=paNode(row,'button','Entfernen');b.type='button';b.className='secondary';b.disabled=paBusy;b.onclick=()=>void paRemove(h.id,mid);
+      if(own.some(o=>o.emergency_priority!=null)){b.disabled=true;b.title='Notfallkontakt: in der Pferdeakte bearbeiten.';}
+    }
+    const p=paNode(box,'p',owners.length?'Besitzer: '+[...new Set(owners.map(paOwnerLabel))].join(', '):'Kein Besitzerkontakt hinterlegt');
+    if(!paRegistered(h.id))p.className='pa-warn';
+    if(own.length)paNode(box,'p','✓ Dieses Mitglied ist zugeordnet.'+(own.some(o=>o.emergency_priority!=null)?' Notfallkontakt bitte in der Pferdeakte bearbeiten.':''));
+  }
+  paRenderSelection();
+}
+function paRenderSelection(){
+  const names=(paData?.horses||[]).filter(h=>paSelected.has(h.id)).map(h=>h.name);
+  paEl('paSelection').hidden=!names.length;paEl('paSelectionText').textContent=names.length+' ausgewählt: '+names.join(', ');
+  paEl('paSave').disabled=paBusy||!names.length;paEl('paSave').textContent=names.length===1?'Pferd zuordnen':names.length+' Pferde zuordnen';paEl('paClear').disabled=paBusy;
+}
+function paLock(busy){
+  paBusy=busy;
+  for(const id of ['paRefresh','paMemberSearch','paMember','paFilter','paHorseSearch'])paEl(id).disabled=busy;
+  if(paData)paRender();
+}
+async function paLoad(){
+  if(!paAllowed()||paBusy)return;
+  const uid=user.id,epoch=++paEpoch,previous=paEl('paMember').value;
+  paSelected.clear();paData=null;paEl('paBody').classList.add('hidden');paLock(true);paStatus('Zuordnungen werden geladen …');
+  try{
+    const next=await paRead();if(epoch!==paEpoch||!paAllowed(uid))return;
+    paData=next;paMemberOptions(previous);paEl('paBody').classList.remove('hidden');paStatus('');
+  }catch(e){if(epoch===paEpoch&&paAllowed(uid))paStatus('Laden fehlgeschlagen: '+(e.message||e));}
+  finally{if(epoch===paEpoch&&paAllowed(uid))paLock(false);}
+}
+async function paFinish(uid,epoch,message){
+  if(epoch!==paEpoch||!paAllowed(uid))return;
+  try{
+    const next=await paRead();if(epoch!==paEpoch||!paAllowed(uid))return;
+    paData=next;paSelected.clear();paMemberOptions();paStatus(message);
+    // Bestehende Übersichten neu laden; die Zuweisung ist bereits gespeichert.
+    void loadStallHorses().catch(()=>{});
+    void bookingLoadHorses().catch(()=>{});
+  }catch(e){
+    if(epoch!==paEpoch||!paAllowed(uid))return;
+    paData=null;paSelected.clear();paEl('paBody').classList.add('hidden');paStatus(message+'\nAktualisierung fehlgeschlagen. Bitte erneut laden: '+(e.message||e));
+  }
+}
+async function paAdd(){
+  const mid=paEl('paMember').value,ids=[...paSelected];
+  if(!paAllowed()||paBusy||!mid||!ids.length)return;
+  const uid=user.id,epoch=paEpoch;
+  paLock(true);paStatus('Zuordnungen werden geprüft …');
+  try{
+    const current=await paRead();if(epoch!==paEpoch||!paAllowed(uid))return;
+    const m=current.memberMap.get(mid);
+    if(!m?.active||!m?.approved)throw new Error('Das Mitglied muss aktiv und freigegeben sein.');
+    const horses=ids.map(id=>current.horses.find(h=>h.id===id));
+    if(horses.some(h=>!h))throw new Error('Mindestens ein Pferd ist nicht mehr aktiv. Bitte aktualisieren.');
+    const add=horses.filter(h=>!paOwnLinks(h.id,mid,current).length);
+    if(!add.length){await paFinish(uid,epoch,'Alle ausgewählten Pferde sind bereits zugeordnet.');return;}
+    const lines=add.map(h=>h.name+(paOwners(h.id,current).length?' (bisher: '+[...new Set(paOwners(h.id,current).map(paOwnerLabel))].join(', ')+')':''));
+    if(!confirm((m.full_name||m.username)+' als Besitzer/in zuordnen?\n\n'+lines.join('\n')+'\n\nBestehende Besitzer bleiben erhalten. Die Zuordnung kann Buchungs- und Pferdeakte-Zugriff ermöglichen.')){paStatus('Nicht gespeichert.');return;}
+    if(epoch!==paEpoch||!paAllowed(uid))return;
+    let contactId=current.contacts.find(c=>c.member_id===mid)?.id;
+    if(!contactId){
+      const r=await db.from('stall_contacts').insert({full_name:m.full_name||m.username,member_id:mid,phone:null,email:null}).select('id').single();
+      if(r.error)throw r.error;contactId=r.data.id;
+    }
+    if(epoch!==paEpoch||!paAllowed(uid))return;
+    const r=await db.from('stall_horse_contacts').insert(add.map(h=>({horse_id:h.id,contact_id:contactId,role:'owner',emergency_priority:null}))).select('id');
+    if(r.error)throw r.error;
+    if(r.data?.length!==add.length)throw new Error('Die Anzahl gespeicherter Zuordnungen konnte nicht bestätigt werden. Bitte aktualisieren.');
+    await paFinish(uid,epoch,add.length+' Pferd'+(add.length===1?'':'e')+' erfolgreich zugeordnet.');
+  }catch(e){if(epoch===paEpoch&&paAllowed(uid))paStatus('Speichern fehlgeschlagen: '+(e.message||e));}
+  finally{if(epoch===paEpoch&&paAllowed(uid))paLock(false);}
+}
+async function paRemove(hid,mid){
+  if(!paAllowed()||paBusy||!mid)return;
+  const uid=user.id,epoch=paEpoch;paLock(true);paStatus('Zuordnung wird geprüft …');
+  try{
+    const current=await paRead();if(epoch!==paEpoch||!paAllowed(uid))return;
+    const h=current.horses.find(x=>x.id===hid),m=current.memberMap.get(mid),links=paOwnLinks(hid,mid,current);
+    if(!h||!m||!links.length){await paFinish(uid,epoch,'Die Zuordnung besteht nicht mehr oder das Pferd ist inaktiv.');return;}
+    if(links.some(l=>l.emergency_priority!=null))throw new Error('Die Besitzerzuordnung ist auch ein Notfallkontakt. Bitte direkt in der Pferdeakte bearbeiten.');
+    if(!confirm((m.full_name||m.username)+' als Besitzer/in von '+h.name+' entfernen?\nAndere Kontakte, Pferde und vorhandene Buchungen werden nicht verändert. Der Zugriff auf dieses Pferd kann entfallen.')){paStatus('Nicht entfernt.');return;}
+    if(epoch!==paEpoch||!paAllowed(uid))return;
+    const r=await db.from('stall_horse_contacts').delete().in('id',links.map(l=>l.id)).eq('horse_id',hid).eq('role','owner').is('emergency_priority',null).select('id');
+    if(r.error)throw r.error;
+    const complete=r.data?.length===links.length;
+    await paFinish(uid,epoch,complete?'Besitzerzuordnung entfernt.':'Zuordnung zwischenzeitlich geändert – bitte den aktuellen Stand prüfen.');
+  }catch(e){if(epoch===paEpoch&&paAllowed(uid))paStatus('Entfernen fehlgeschlagen: '+(e.message||e));}
+  finally{if(epoch===paEpoch&&paAllowed(uid))paLock(false);}
+}
+paEl('paFold').addEventListener('toggle',()=>{if(paEl('paFold').open)void paLoad();});
+paEl('paRefresh').onclick=()=>void paLoad();
+paEl('paMemberSearch').oninput=()=>paMemberOptions();
+paEl('paMember').onchange=()=>{paSelected.clear();if(paEl('paFilter').value==='mine')paEl('paFilter').value='all';paStatus('');paRender();};
+paEl('paFilter').onchange=()=>paRender();
+paEl('paHorseSearch').oninput=()=>paRender();
+paEl('paClear').onclick=()=>{paSelected.clear();paRender();};
+paEl('paSave').onclick=()=>void paAdd();
+
 // AUTH STATUS
 
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'||event==='PASSWORD_RECOVERY'){
+    paReset();
     bookingHorseRequest++;durationRequest++;
     bookingHorseState={uid:null,status:'idle',items:[],selected:new Set()};bookingRenderHorses();chooseDuration('');
   }
