@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reitclub Lochau – V31.12.19 – Pferdeakte</title>
+<title>Reitclub Lochau – V31.12.19 + V46.1 – Mehrpferdebuchung</title>
 <link rel="apple-touch-icon" href="reitclub_lochau_app_icon.png">
 <link rel="icon" type="image/png" href="reitclub_lochau_app_icon.png">
 <link rel="manifest" href="manifest-push.json">
@@ -673,6 +673,12 @@ button.compact-manage-menu{width:36px;min-width:36px;min-height:36px;margin:0;pa
     </div>
     <input type="hidden" id="bookingDurationSelect" value="">
     <p id="bookingRangePreview" aria-live="polite"></p>
+    <fieldset id="bookingHorseField" style="border:1px solid #d5e0d6;border-radius:10px;padding:10px;margin:12px 0;min-width:0">
+      <legend style="font-weight:bold">Pferde</legend>
+      <div id="bookingHorseChoices"></div>
+      <p id="bookingHorseStatus" role="status" aria-live="polite" style="font-size:13px;margin:7px 0"></p>
+      <button type="button" class="secondary" id="bookingHorseRefresh">Pferdeliste aktualisieren</button>
+    </fieldset>
     <label for="bookingNoteInput">Notiz (optional)</label><input id="bookingNoteInput" maxlength="100">
     <p id="bookingAvailability" role="status"></p>
 
@@ -1009,6 +1015,94 @@ function refreshHourSelect(){
  if([...hourSelect.options].some(o=>o.value===prev))hourSelect.value=prev;
 }
 refreshHourSelect();
+// V46.4: Der Server bestimmt, welche Pferde dieses Konto buchen darf.
+let bookingHorseState={uid:null,status:'idle',items:[],selected:new Set()};
+let bookingHorseRequest=0,bookingSubmitBusy=false;
+const bookingEl=id=>document.getElementById(id);
+function bookingActive(uid=user?.id){return !!uid&&user?.id===uid&&member?.id===uid&&member.active===true&&member.approved===true&&!recoveryMode;}
+function bookingHorseReady(){return bookingActive()&&bookingHorseState.uid===user.id&&bookingHorseState.status==='ready';}
+function bookingSelectedCount(){return bookingHorseReady()?(bookingHorseState.items.length?bookingHorseState.selected.size:1):0;}
+function bookingUpdateSubmit(){
+ const d=Number(bookingEl('bookingDurationSelect').value),n=bookingSelectedCount();
+ bookingEl('bookingSubmit').disabled=bookingSubmitBusy||!n||![30,60].includes(d);
+ bookingEl('bookingSubmit').textContent=bookingSubmitBusy?'Buchung wird gespeichert …':n>1?n+' Pferde buchen':'Platz buchen';
+}
+function bookingRenderHorses(){
+ const root=bookingEl('bookingHorseChoices'),status=bookingEl('bookingHorseStatus'),state=bookingHorseState;
+ root.replaceChildren();
+ bookingEl('bookingHorseRefresh').disabled=state.status==='loading'||bookingSubmitBusy;
+ if(state.status==='loading'){status.textContent='Pferdeliste wird geladen …';return;}
+ if(state.status!=='ready'){status.textContent='Pferdeliste konnte nicht geladen werden. Bitte aktualisieren.';return;}
+ if(!state.items.length){status.textContent='Keine Pferde zugeordnet. Du kannst weiterhin wie bisher buchen.';return;}
+ for(const horse of state.items){
+  const label=document.createElement('label');
+  label.style.cssText='display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #e8eee8;padding:5px 0;cursor:pointer';
+  const check=document.createElement('input');check.type='checkbox';check.checked=state.selected.has(horse.id);
+  check.disabled=bookingSubmitBusy;check.style.cssText='width:22px;height:22px;accent-color:#326d49;flex-shrink:0;margin:0';
+  const name=document.createElement('span');name.textContent=horse.name;
+  check.onchange=()=>{
+   if(!bookingHorseReady()||bookingSubmitBusy||state!==bookingHorseState)return;
+   if(check.checked)state.selected.add(horse.id);else state.selected.delete(horse.id);
+   status.textContent=state.selected.size?state.selected.size+' Pferd'+(state.selected.size===1?'':'e')+' ausgewählt.':'Bitte mindestens ein Pferd auswählen.';
+   void refreshBookingDuration();
+  };
+  label.append(check,name);root.appendChild(label);
+ }
+ status.textContent=state.selected.size?state.selected.size+' Pferd'+(state.selected.size===1?'':'e')+' ausgewählt.':'Bitte mindestens ein Pferd auswählen.';
+}
+async function bookingLoadHorses(refresh=true){
+ const uid=user?.id;
+ if(!bookingActive(uid)||bookingSubmitBusy)return;
+ const seq=++bookingHorseRequest;
+ const old=bookingHorseState.uid===uid?bookingHorseState.selected:new Set();
+ durationRequest++;chooseDuration('');
+ bookingHorseState={uid,status:'loading',items:[],selected:new Set(old)};
+ bookingRenderHorses();
+ try{
+  const {data,error}=await db.rpc('booking_get_my_horses');
+  if(seq!==bookingHorseRequest||!bookingActive(uid))return;
+  if(error)throw error;
+  if(data?.success!==true||!Array.isArray(data.items)||data.items.some(x=>typeof x.id!=='string'||typeof x.name!=='string'||!x.name.trim())||new Set(data.items.map(x=>x.id)).size!==data.items.length||Number(data.total)!==data.items.length)throw Error('Pferdeliste unvollständig.');
+  const items=[...data.items].sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const selected=new Set(items.filter(h=>old.has(h.id)).map(h=>h.id));
+  if(items.length===1)selected.add(items[0].id);
+  bookingHorseState={uid,status:'ready',items,selected};
+ }catch(e){
+  if(seq!==bookingHorseRequest||!bookingActive(uid))return;
+  bookingHorseState={uid,status:'error',items:[],selected:new Set(old)};
+  console.warn('Pferdeauswahl:',e.message);
+ }
+ if(seq!==bookingHorseRequest||!bookingActive(uid))return;
+ bookingRenderHorses();bookingUpdateSubmit();
+ if(refresh)await refreshBookingDuration();
+}
+bookingEl('bookingHorseRefresh').onclick=()=>bookingLoadHorses();
+bookingEl('newBookingFold').addEventListener('toggle',()=>{if(bookingEl('newBookingFold').open&&bookingActive()&&!bookingSubmitBusy)void bookingLoadHorses();});
+// Namen nur im Rahmen der bereits erlaubten Pferde-/Buchungszugriffe ergänzen.
+async function bookingEnrichHorseNames(rows,uid=user?.id){
+ const map=new Map(bookingHorseState.uid===uid?bookingHorseState.items.map(h=>[h.id,h.name]):[]);
+ const ids=[...new Set(rows.map(b=>b.horse_id).filter(id=>id&&!map.has(id)))];
+ for(let i=0;i<ids.length;i+=100){
+  if(user?.id!==uid)return;
+  try{const r=await db.from('stall_horses').select('id,name').in('id',ids.slice(i,i+100));
+   if(!r.error)for(const h of r.data||[])map.set(h.id,h.name);
+  }catch(e){console.warn('Pferdename nicht verfügbar.');}
+ }
+ if(user?.id!==uid)return;
+ for(const row of rows)if(row.horse_id)row.horse_name=map.get(row.horse_id)||null;
+}
+function bookingHorseSuffix(b){return b.horse_id?' · '+(b.horse_name||'Pferd (Name nicht verfügbar)'):'';}
+async function bookingAdminHorseInfo(rows,uid){
+ if(member?.role!=='admin'||user?.id!==uid)return;
+ const byId=new Map(rows.map(b=>[b.id,b])),ids=[...byId.keys()];
+ for(let i=0;i<ids.length;i+=100){
+  if(user?.id!==uid||member?.role!=='admin')return;
+  try{const r=await db.from('bookings').select('id,horse_id').in('id',ids.slice(i,i+100));
+   if(!r.error)for(const b of r.data||[])if(byId.has(b.id))byId.get(b.id).horse_id=b.horse_id;
+  }catch(e){console.warn('Pferdezuordnung nicht verfügbar.');}
+ }
+ await bookingEnrichHorseNames(rows,uid);
+}
 let durationRequest=0;
 const durationButtons=[...document.querySelectorAll('.duration-choice button')];
 function chooseDuration(value){
@@ -1016,7 +1110,7 @@ function chooseDuration(value){
  const selected=durationButtons.find(b=>b.dataset.duration===String(value)&&!b.disabled);
  input.value=selected?selected.dataset.duration:'';
  for(const b of durationButtons)b.setAttribute('aria-pressed',String(b===selected));
- document.getElementById('bookingSubmit').disabled=!selected;
+ bookingUpdateSubmit();
  document.getElementById('bookingRangePreview').textContent=selected?'Buchungszeit: '+timeRange(Number(hourSelect.value),Number(input.value))+' Uhr':'';
 }
 for(const b of durationButtons)b.addEventListener('click',()=>chooseDuration(b.dataset.duration));
@@ -1027,6 +1121,9 @@ async function refreshBookingDuration(){
  const now=bookingListNow();dateInput.min=now.date;dateInput.max=bookingDateLimit(now.date);
  for(const b of durationButtons){b.disabled=true;b.hidden=f==='longierzirkel'&&b.dataset.duration==='60';}chooseDuration('');
  status.textContent='Kapazität wird geprüft …';
+ if(!bookingHorseReady()){status.textContent='Bitte warte auf die Pferdeliste oder aktualisiere sie.';return;}
+ const needed=bookingSelectedCount();
+ if(!needed){status.textContent='Bitte mindestens ein Pferd auswählen.';return;}
  if(!member || !date || !hourSelect.value){status.textContent='Bitte Datum und Uhrzeit auswählen.';return;}
  if(date<now.date||date>dateInput.max){status.textContent='Buchbar von heute bis '+dateInput.max.split('-').reverse().join('.')+'.';return;}
  if(date===now.date&&start<=now.minute){status.textContent='Diese Startzeit ist bereits vergangen.';return;}
@@ -1038,11 +1135,11 @@ async function refreshBookingDuration(){
  const cap=Number(facilities.find(x=>x.id===f)?.capacity||0);
  if(!cap)throw Error('Anlagenkapazität fehlt');
  const rows=[...(a.data||[]),...(b.data||[]).map(x=>({...x,schoolReservation:true,reserved_capacity:x.reservation_mode==='exclusive'?cap:x.reserved_capacity}))];
- const allowed=d=>start+d<=1260&&(d===30||f!=='longierzirkel')&&calendarSlotCount(rows,start,d)<cap;
+ const allowed=d=>start+d<=1260&&(d===30||f!=='longierzirkel')&&calendarSlotCount(rows,start,d)+needed<=cap;
  for(const b of durationButtons)b.disabled=!allowed(Number(b.dataset.duration));
  const available=durationButtons.filter(b=>!b.disabled);
  chooseDuration(available.some(b=>b.dataset.duration===previous)?previous:available[0]?.dataset.duration);
- status.textContent=available.length?'Verfügbare Buchungsdauer auswählen.':'Keine freie Buchungsdauer verfügbar.';
+ status.textContent=available.length?(needed>1?'Platz für '+needed+' Pferde verfügbar.':'Verfügbare Buchungsdauer auswählen.'):'Nicht genügend freie Plätze für '+(needed===1?'die Buchung':needed+' Pferde')+'.';
  }catch(e){if(seq===durationRequest){status.textContent='Kapazität konnte nicht geprüft werden. Bitte erneut versuchen.';console.error(e);}}
 }
 for(const id of ['facility','bookingDate','bookingHour'])document.getElementById(id).addEventListener('change',refreshBookingDuration);
@@ -1192,6 +1289,7 @@ async function startApp(authUser){
   }
 
   member=data;
+  bookingHorseRequest++;bookingHorseState={uid:user.id,status:'idle',items:[],selected:new Set()};bookingRenderHorses();chooseDuration('');
 
   document.getElementById('welcome')
     .textContent='Willkommen, '+member.full_name;
@@ -1239,6 +1337,7 @@ document.getElementById('myBookingsCard').classList.toggle('hidden', !active);
   }
 
   void scInit();
+  if(active)await bookingLoadHorses(false);
   await loadFacilities();
   await loadBookings();
   await loadMyBookings();
@@ -2216,7 +2315,7 @@ async function loadBookings(){
     [ordinary,school,own]=await Promise.all([
       query('booking_calendar','id,facility_id,facility_name,booking_date,start_hour,start_minute,duration_minutes,member_name,note'),
       query('school_booking_calendar','id,facility_id,facility_name,booking_date,start_hour,start_minute,duration_minutes,display_name,reservation_mode,reserved_capacity'),
-      query('bookings','id').eq('member_id',uid)
+      member?.role==='admin'?query('bookings','id,horse_id'):query('bookings','id,horse_id').eq('member_id',uid)
     ]);
   } catch(e) { school={error:e}; }
   if(request!==calendarRequest || uid!==user?.id || facility!==document.getElementById('facility').value)return;
@@ -2233,8 +2332,11 @@ async function loadBookings(){
     status.textContent='Ungültige Reitschulreservierung. Bitte Stallleitung informieren.';
     return;
   }
-  const ownIds=new Set(own?.error?[]:(own?.data||[]).map(b=>b.id));
-  bookings=[...(ordinary.data||[]).map(b=>({...b,canManage:member?.role==='admin'||ownIds.has(b.id)})),...schoolRows];
+  const accessible=new Map((own?.error?[]:(own?.data||[])).map(b=>[b.id,b.horse_id]));
+  const ordinaryRows=(ordinary.data||[]).map(b=>({...b,horse_id:accessible.get(b.id)||null,canManage:member?.role==='admin'||accessible.has(b.id)}));
+  await bookingEnrichHorseNames(ordinaryRows,uid);
+  if(request!==calendarRequest||uid!==user?.id||facility!==document.getElementById('facility').value)return;
+  bookings=[...ordinaryRows,...schoolRows];
   schoolCalendarReady=true;
   refreshBookingDuration();
   status.textContent='Reitschulreservierungen werden bei der Belegung berücksichtigt.';
@@ -2407,7 +2509,7 @@ function renderDay(calendar){
   const top=document.createElement('div');top.className='compact-day-top';
   const time=document.createElement('strong');time.textContent=timeRange(h,d);top.appendChild(time);
   const used=document.createElement('span');used.textContent=count+'/'+capacity+' belegt';top.appendChild(used);slot.appendChild(top);
-  const names=new Map();relevant.forEach(b=>{const name=b.schoolReservation?'Reitschulbetrieb ('+bookingRange(b)+', '+(b.reservation_mode==='exclusive'?'exklusiv':b.reserved_capacity+' reserviert')+')':(b.member_name||'Unbekannt')+(b.note?' – '+b.note:'');names.set(name,(names.get(name)||0)+1);});
+  const names=new Map();relevant.forEach(b=>{const name=b.schoolReservation?'Reitschulbetrieb ('+bookingRange(b)+', '+(b.reservation_mode==='exclusive'?'exklusiv':b.reserved_capacity+' reserviert')+')':(b.member_name||'Unbekannt')+bookingHorseSuffix(b)+(b.note?' – '+b.note:'');names.set(name,(names.get(name)||0)+1);});
   if(names.size){const detail=document.createElement('div');detail.className='compact-names';detail.textContent=[...names].map(([n,k])=>n+(k>1?' ×'+k:'')).join(' · ');slot.appendChild(detail);}
   const now=bookingListNow();
   const validDate=date>=now.date&&date<=bookingDateLimit(now.date);
@@ -2475,72 +2577,67 @@ function setView(newView){
 // BUCHUNG ERSTELLEN
 
 async function makeBooking(){
-
-  if(!member || !member.active || !member.approved){
-    return;
-  }
-
-  const facility=
-    document.getElementById('facility').value;
-
-  const date=
-    document.getElementById('bookingDate').value;
-
-  const hour=parseInt(
-    document.getElementById('bookingHour').value
-  );
-
-  if(!date){
-    document.getElementById('bookingMessage')
-      .textContent='Bitte Datum auswählen.';
-    return;
-  }
-
-  if(document.getElementById('bookingSubmit').disabled)return;
-  const duration=Number(document.getElementById('bookingDurationSelect').value);
-  if(![30,60].includes(duration))return;
-  if (!(await paymentCanBook())) return;
-  const {error}=await db.rpc('book_slot',{
-    p_facility:facility,
-    p_date:date,
-    p_hour:Math.floor(hour/60),
-    p_minute:hour%60,
-    p_duration:duration,
-    p_note:document.getElementById('bookingNoteInput').value.trim()
-  });
-
+ const uid=user?.id;
+ if(!bookingActive(uid)||bookingSubmitBusy||!bookingHorseReady()||bookingEl('bookingSubmit').disabled)return;
+ const facility=bookingEl('facility').value,date=bookingEl('bookingDate').value,hour=Number(bookingEl('bookingHour').value);
+ const duration=Number(bookingEl('bookingDurationSelect').value),note=bookingEl('bookingNoteInput').value.trim();
+ const horseIds=[...bookingHorseState.selected],withHorses=bookingHorseState.items.length>0;
+ if(!date||!Number.isInteger(hour)||![30,60].includes(duration)||(withHorses&&!horseIds.length)||horseIds.some(id=>!bookingHorseState.items.some(h=>h.id===id)))return;
+ if(facility==='longierzirkel'&&horseIds.length>1)return;
+ bookingSubmitBusy=true;bookingUpdateSubmit();bookingRenderHorses();
+ const message=bookingEl('bookingMessage');
+ message.textContent='';
+ let confirmed=false;
+ try{
+  if(!await paymentCanBook()||!bookingActive(uid))return;
+  const args={p_facility:facility,p_date:date,p_hour:Math.floor(hour/60),p_minute:hour%60,p_duration:duration,p_note:note};
+  const {data,error}=withHorses?await db.rpc('book_slot_horses',{...args,p_horse_ids:horseIds}):await db.rpc('book_slot',args);
+  if(!bookingActive(uid))return;
   if(error){
-    if (await paymentHandleError(error)) return;
-    document.getElementById('bookingMessage')
-      .textContent='Buchung nicht möglich: '+error.message;
-    return;
+   if(await paymentHandleError(error))return;
+   const details=[error.message,error.details,error.hint,error.constraint].filter(Boolean).join(' ');
+   if(withHorses&&details.includes('bookings_horse_no_overlap')){
+    const name=horseIds.length===1?bookingHorseState.items.find(h=>h.id===horseIds[0])?.name:null;
+    message.textContent=name?name+' ist in diesem Zeitraum bereits gebucht. Bitte wähle eine andere Zeit oder ein anderes Pferd.':'Mindestens eines der ausgewählten Pferde ist in diesem Zeitraum bereits gebucht. Es wurde keine neue Buchung vorgenommen. Bitte ändere die Pferdeauswahl oder die Buchungszeit.';
+   }else{message.textContent='Buchung nicht möglich: '+(error.message||'Bitte versuche es erneut.');}
+   return;
   }
-
-  document.getElementById('bookingMessage')
-    .textContent='Buchung erfolgreich! ✓';
-
+  if(withHorses&&(data?.success!==true||!Array.isArray(data.booking_ids)||data.booking_ids.length!==horseIds.length||Number(data.booked_horses)!==horseIds.length)){
+   message.textContent='Buchungsergebnis nicht eindeutig. Bitte „Meine Buchungen“ prüfen, bevor du erneut buchst.';return;
+  }
+  confirmed=true;
+  message.textContent=withHorses?(horseIds.length===1?'Pferd erfolgreich gebucht! ✓':horseIds.length+' Pferde erfolgreich gebucht! ✓'):'Buchung erfolgreich! ✓';
   currentDate=new Date(date+'T12:00:00');
-
-  await loadBookings();
-  await loadMyBookings();
+  await loadBookings();await loadMyBookings();if(member?.role==='admin')await loadAdminBookings();
+ }catch(e){
+  if(bookingActive(uid))message.textContent=confirmed?'Buchung gespeichert. Anzeige konnte nicht aktualisiert werden.':'Buchungsstatus unklar. Bitte „Meine Buchungen“ prüfen, bevor du erneut buchst.';
+ }finally{
+  bookingSubmitBusy=false;
+  if(bookingActive(uid)){bookingRenderHorses();await refreshBookingDuration();}
+ }
 }
 
 // EIGENE BUCHUNGEN
 
 async function loadMyBookings(){
 
+  const uid=user?.id;
+  if(!bookingActive(uid))return;
   const {data,error}=await db
     .from('bookings')
     .select('*')
-    .eq('member_id',user.id)
+    .eq('member_id',uid)
     .order('booking_date', { ascending: false }).order('start_hour', { ascending: false }).order('start_minute', { ascending: false });
 
-  if(error) return;
+  if(error||user?.id!==uid) return;
 
   const container=
     document.getElementById('myBookings');
 
-  renderBookingList(container, data || [], false);
+  const rows=data||[];
+  await bookingEnrichHorseNames(rows,uid);
+  if(user?.id!==uid)return;
+  renderBookingList(container,rows,false);
   await loadCancellationArchive(container, false);
 }
 
@@ -2574,7 +2671,7 @@ function renderBookingList(container, data, admin){
     row.className='status booking-list-row';
     const info=document.createElement('p');
     const facility=admin ? b.facility_name : (facilities.find(f=>f.id===b.facility_id)?.name || b.facility_id);
-    info.textContent=bookingListDate(b.booking_date)+' – '+facility+' – '+bookingRange(b)+' Uhr'+(admin?' – '+b.member_name:'');
+    info.textContent=bookingListDate(b.booking_date)+' – '+facility+' – '+bookingRange(b)+' Uhr'+(admin?' – '+b.member_name:'')+bookingHorseSuffix(b);
     row.appendChild(info);
     if(b.note){const n=document.createElement('p');n.textContent='Notiz: '+b.note;row.appendChild(n);}
     if(!bookingIsFinished(b,now)){
@@ -2608,7 +2705,7 @@ async function loadCancellationArchive(container, admin){
   try {
     const rows=[];
     for(let offset=0;;offset+=500){
-      let q=db.from('booking_cancellations').select('id,member_id,facility_id,booking_date,start_hour,start_minute,duration_minutes,note,cancelled_at');
+      let q=db.from('booking_cancellations').select('id,member_id,facility_id,booking_date,start_hour,start_minute,duration_minutes,note,cancelled_at,horse_id');
       if(!admin)q=q.eq('member_id',uid);
       const {data,error}=await q.order('booking_date',{ascending:false}).order('start_hour',{ascending:false}).order('start_minute',{ascending:false}).order('cancelled_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);
       if(error)throw error;
@@ -2623,6 +2720,7 @@ async function loadCancellationArchive(container, admin){
         if(!result.error)for(const m of result.data||[])names.set(m.id,m.username||m.full_name);
       }
     }
+    await bookingEnrichHorseNames(rows,uid);
     if(user?.id!==uid || !archive.isConnected || (admin && member?.role!=='admin'))return;
     archive.querySelector('summary').textContent='Stornierte Buchungen ('+rows.length+')';
     if(!rows.length){status.textContent='Keine stornierten Buchungen.';return;}
@@ -2631,7 +2729,7 @@ async function loadCancellationArchive(container, admin){
     const formatter=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'});
     for(const b of rows){
       const row=document.createElement('div');row.className='status booking-list-row';
-      const info=document.createElement('p');info.textContent=bookingListDate(b.booking_date)+' – '+(facilityNames[b.facility_id]||b.facility_id)+' – '+bookingRange(b)+' Uhr'+(admin?' – '+(names.get(b.member_id)||'Unbekanntes Mitglied'):'');row.appendChild(info);
+      const info=document.createElement('p');info.textContent=bookingListDate(b.booking_date)+' – '+(facilityNames[b.facility_id]||b.facility_id)+' – '+bookingRange(b)+' Uhr'+(admin?' – '+(names.get(b.member_id)||'Unbekanntes Mitglied'):'')+bookingHorseSuffix(b);row.appendChild(info);
       const detail=document.createElement('p');detail.style.color='#98443d';detail.textContent='Storniert am '+formatter.format(new Date(b.cancelled_at))+' Uhr';row.appendChild(detail);
       if(b.note){const note=document.createElement('p');note.textContent='Notiz: '+b.note;row.appendChild(note);}
       archive.appendChild(row);
@@ -2645,14 +2743,14 @@ let bookingActionBusy=false;
 function openBookingChoice(rows){
  const dialog=document.createElement('dialog');dialog.className='booking-action-dialog';
  const title=document.createElement('h3');title.textContent='Buchung auswählen';dialog.appendChild(title);
- for(const b of rows){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=(b.member_name||'Buchung')+' · '+bookingRange(b)+(b.note?' – '+b.note:'');btn.onclick=()=>{dialog.close();openBookingActions(b);};dialog.appendChild(btn);}
+ for(const b of rows){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=(b.member_name||'Buchung')+bookingHorseSuffix(b)+' · '+bookingRange(b)+(b.note?' – '+b.note:'');btn.onclick=()=>{dialog.close();openBookingActions(b);};dialog.appendChild(btn);}
  const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Schließen';close.onclick=()=>dialog.close();dialog.appendChild(close);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.appendChild(dialog);dialog.showModal();
 }
 function openBookingActions(b){
  if(bookingIsFinished(b,bookingListNow())){alert('Diese Buchung ist abgelaufen.');return;}
  const dialog=document.createElement('dialog');dialog.className='booking-action-dialog';
- const title=document.createElement('h3');title.textContent='Buchung verwalten';dialog.appendChild(title);const detail=document.createElement('p');detail.textContent=(b.member_name||'Buchung')+' · '+bookingRange(b)+' Uhr';detail.style.margin='0 0 16px';dialog.appendChild(detail);
+ const title=document.createElement('h3');title.textContent='Buchung verwalten';dialog.appendChild(title);const detail=document.createElement('p');detail.textContent=(b.member_name||'Buchung')+bookingHorseSuffix(b)+' · '+bookingRange(b)+' Uhr';detail.style.margin='0 0 16px';dialog.appendChild(detail);
  for(const [label,action] of [['Notiz bearbeiten',()=>editBookingNote(b)],['Notiz entfernen',()=>saveBookingNote(b,'')],['Buchung stornieren',()=>cancelBooking(b.id,b)],['Schließen',()=>{}]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.className=label==='Buchung stornieren'?'danger':'secondary';button.onclick=()=>{dialog.close();action();};dialog.appendChild(button);}
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.appendChild(dialog);dialog.showModal();
 }
@@ -2676,7 +2774,7 @@ async function cancelBooking(id,b){
  const now=bookingListNow();
  if(bookingIsFinished(b,now)){alert('Diese Buchung ist abgelaufen.');return;}
  const running=b.booking_date===now.date&&bookingStart(b)<=now.minute;
- if(!confirm(running?'Laufende Buchung wirklich beenden?':'Buchung wirklich stornieren?'))return;
+ if(!confirm((running?'Laufende Buchung wirklich beenden?':'Buchung wirklich stornieren?')+(b.horse_id?'\nNur diese Buchung'+(b.horse_name?' für '+b.horse_name:'')+' wird storniert.':'')))return;
  bookingActionBusy=true;
  try{const {error}=await db.rpc('cancel_booking',{p_booking_id:id});if(error){alert(error.message);return;}await refreshAfterBookingAction();}catch(e){alert('Aktualisierung fehlgeschlagen: '+e.message);}finally{bookingActionBusy=false;}
 }
@@ -2769,6 +2867,7 @@ new_status:!m.active
 
 async function loadAdminBookings() {
   if (!member || member.role !== 'admin') return;
+  const uid=user?.id;
 
   const container = document.getElementById('adminBookings');
   if (!container) return;
@@ -2787,7 +2886,11 @@ async function loadAdminBookings() {
     return;
   }
 
-  renderBookingList(container, data || [], true);
+  if(user?.id!==uid||member?.role!=='admin')return;
+  const rows=data||[];
+  await bookingAdminHorseInfo(rows,uid);
+  if(user?.id!==uid||member?.role!=='admin')return;
+  renderBookingList(container,rows,true);
   await loadCancellationArchive(container, true);
 }
 // ABMELDEN
@@ -2810,6 +2913,10 @@ async function logout(){
 // AUTH STATUS
 
 db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'||event==='PASSWORD_RECOVERY'){
+    bookingHorseRequest++;durationRequest++;
+    bookingHorseState={uid:null,status:'idle',items:[],selected:new Set()};bookingRenderHorses();chooseDuration('');
+  }
   if(event==='PASSWORD_RECOVERY' && session?.user){
     recoveryMode=true;
     recoveryUserId=session.user.id;
