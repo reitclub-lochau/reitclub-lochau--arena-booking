@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reitclub Lochau – V31.12.19 + V46.3 – Pferdenamen korrigieren</title>
+<title>Reitclub Lochau – V31.12.19 + V46.4.1 – Buchungsspaß</title>
 <link rel="apple-touch-icon" href="reitclub_lochau_app_icon.png">
 <link rel="icon" type="image/png" href="reitclub_lochau_app_icon.png">
 <link rel="manifest" href="manifest-push.json">
@@ -482,6 +482,29 @@ button.compact-manage-menu{width:36px;min-width:36px;min-height:36px;margin:0;pa
 #paFold .pa-selection p{margin:0 0 8px;overflow-wrap:anywhere;}
 #paFold .pa-warn{color:#785016;}
 
+
+/* V46.4: kurze freundliche Buchungsbestätigung, ohne Bedienung zu blockieren */
+.booking-celebration {
+  position:fixed; z-index:2000; top:50%; left:50%;
+  width:calc(100% - 32px); max-width:390px; margin:0;
+  display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center;
+  text-align:center; padding:24px 20px; border:1px solid #d5e5d7; border-radius:20px;
+  background:#244b36; color:#fff; box-shadow:0 6px 26px #162b2250;
+  opacity:0; transform:translate(-50%, calc(-50% + 10px)) scale(.98); pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;
+}
+.booking-celebration.is-visible {opacity:1; transform:translate(-50%, -50%) scale(1);}
+.booking-celebration-emoji {font-size:44px; flex:none; line-height:1.15;}
+.booking-celebration-copy {min-width:0; line-height:1.35; overflow-wrap:anywhere;}
+.booking-celebration-copy strong {display:block; font-size:1.28em; margin-bottom:6px;}
+.booking-celebration-copy span {font-size:1.08em; color:#edf7ef;}
+.booking-celebration.is-visible .booking-celebration-emoji {animation:booking-small-hop .35s ease-out;}
+@keyframes booking-small-hop {0%{transform:translateY(4px) scale(.92);}55%{transform:translateY(-3px) scale(1.09);}100%{transform:none;}}
+@media(prefers-reduced-motion:reduce) {
+  .booking-celebration,.booking-celebration.is-visible {transition:none;transform:translate(-50%, -50%);}
+  .booking-celebration.is-visible .booking-celebration-emoji {animation:none;}
+}
+
 </style>
 <style>
 #bookingDate{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none} #bookingDate::-webkit-date-and-time-value{text-align:left;min-width:0} #bookingCard,#newBookingFold{min-width:0;max-width:100%;box-sizing:border-box} .compact-day-slot[role=button]{cursor:pointer} .compact-day-slot[role=button]:focus-visible{outline:2px solid #386548}
@@ -532,6 +555,10 @@ button.compact-manage-menu{width:36px;min-width:36px;min-height:36px;margin:0;pa
 </style></head>
 
 <body>
+<div id="bookingCelebration" class="booking-celebration" role="status" aria-live="polite" aria-atomic="true">
+  <span id="bookingCelebrationEmoji" class="booking-celebration-emoji" aria-hidden="true"></span>
+  <div class="booking-celebration-copy"><strong id="bookingCelebrationTitle"></strong><span id="bookingCelebrationText"></span></div>
+</div>
 
 <header>
  <img src="logo_reiterhof_kreipe.png" alt="Reiterhof Kreipe Logo"> 
@@ -2624,6 +2651,48 @@ function setView(newView){
   loadBookings();
 }
 
+// V46.4: nur nach bestätigter Buchung; reine lokale Anzeige.
+const bookingCheersSingle=[
+  ['🐴','Möge der Galopp mit dir sein!'],
+  ['🏇','Sattel drauf, Alltag aus!'],
+  ['🥕','Möhren verdient – ab in den Stall!'],
+  ['🤠','Yeehaw! Deine Reitzeit wartet auf dich.'],
+  ['🐎','Alles im Trab!'],
+  ['🦄','Ein bisschen Pferdezauber ist reserviert.'],
+  ['🌿','Raus aus dem Alltag, rein in den Sattel!'],
+  ['👑','Heute gehört die Reitzeit dir!'],
+  ['💨','Mehr Galopp, weniger Stress!']
+];
+const bookingCheersMulti=[
+  ['🐴🐴','Doppelt hält besser – mehr Pferdestärke!'],
+  ['🏇','Das Team ist bereit für den Ausritt!'],
+  ['🥕','Mehr Hufe, mehr Möhren, mehr Spaß!'],
+  ['🐎','Gemeinsam im Trab – die Pferdestärke ist gebucht!']
+];
+let bookingCheersLast=null, bookingCheersTimer=null;
+function bookingCheersHide(){
+  if(bookingCheersTimer!==null){clearTimeout(bookingCheersTimer);bookingCheersTimer=null;}
+  const root=bookingEl('bookingCelebration');
+  if(!root)return;
+  root.classList.remove('is-visible');
+  bookingEl('bookingCelebrationEmoji').textContent='';
+  bookingEl('bookingCelebrationTitle').textContent='';
+  bookingEl('bookingCelebrationText').textContent='';
+}
+function bookingCelebrate(count,uid){
+  if(!bookingActive(uid))return;
+  const pool=count>1?bookingCheersMulti:bookingCheersSingle;
+  const candidates=pool.filter(x=>x[1]!==bookingCheersLast);
+  const [emoji,text]=(candidates.length?candidates:pool)[Math.floor(Math.random()*(candidates.length||pool.length))];
+  bookingCheersLast=text;
+  bookingCheersHide();
+  bookingEl('bookingCelebrationEmoji').textContent=emoji;
+  bookingEl('bookingCelebrationTitle').textContent=count>1?count+' Pferde erfolgreich gebucht!':'Buchung erfolgreich!';
+  bookingEl('bookingCelebrationText').textContent=text;
+  bookingEl('bookingCelebration').classList.add('is-visible');
+  bookingCheersTimer=setTimeout(bookingCheersHide,3200);
+}
+
 // BUCHUNG ERSTELLEN
 
 async function makeBooking(){
@@ -2637,6 +2706,7 @@ async function makeBooking(){
  bookingSubmitBusy=true;bookingUpdateSubmit();bookingRenderHorses();
  const message=bookingEl('bookingMessage');
  message.textContent='';
+ try{bookingCheersHide();}catch(e){console.warn('Buchungsanzeige:',e);}
  let confirmed=false;
  try{
   if(!await paymentCanBook()||!bookingActive(uid))return;
@@ -2657,6 +2727,8 @@ async function makeBooking(){
   }
   confirmed=true;
   message.textContent=withHorses?(horseIds.length===1?'Pferd erfolgreich gebucht! ✓':horseIds.length+' Pferde erfolgreich gebucht! ✓'):'Buchung erfolgreich! ✓';
+  // Ein Darstellungsproblem darf die bereits bestätigte Buchung nicht beeinflussen.
+  try{bookingCelebrate(withHorses?horseIds.length:0,uid);}catch(e){console.warn('Buchungsanzeige:',e);}
   currentDate=new Date(date+'T12:00:00');
   await loadBookings();await loadMyBookings();if(member?.role==='admin')await loadAdminBookings();
  }catch(e){
@@ -2948,6 +3020,7 @@ async function loadAdminBookings() {
 async function logout(){
   if(pushBusy || pushSigningOut){alert('Bitte warte, bis die Geräteregistrierung abgeschlossen ist.');return;}
   pushSigningOut=true;
+  bookingCheersHide();
   try {
     // Server-Zuordnung entfernen, Browser-Abo und lokale Zustimmung behalten.
     await pushDetach(false);
@@ -3213,6 +3286,7 @@ paEl('paSave').onclick=()=>void paAdd();
 
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'||event==='PASSWORD_RECOVERY'){
+    bookingCheersHide();
     paReset();
     bookingHorseRequest++;durationRequest++;
     bookingHorseState={uid:null,status:'idle',items:[],selected:new Set()};bookingRenderHorses();chooseDuration('');
